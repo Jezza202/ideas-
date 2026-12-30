@@ -29,7 +29,7 @@ GitHub Pages has issued and approved the HTTPS certificate for `moonlightlounge.
 - ⭐ **Owned** and ★ **Mastered** ticks persist in `localStorage` (key `fortnite-sprite-checklist-v1`) per browser — no account required for local use.
 - **Export backup** downloads a JSON file; **Import backup** restores marks on another device.
 - **GitHub Gist sync** (optional): a classic GitHub token with only the `gist` scope creates a secret gist of the marks; Upload/Download carry ticks between phone and PC. It does not connect to Epic Games or read Fortnite ownership.
-- Filters: search, sprite group, variant, rarity, All / Owned / Mastered / Missing views, name A–Z sort.
+- Filters: search, sprite group, variant, rarity, season, All / Owned / Mastered / Missing views, and name A–Z sort. **Max season** marks every sprite in the selected season as both Owned and Mastered.
 - Sprite thumbnails load from `fortnite.gg`; the checklist works offline once loaded.
 
 ## Updating the list
