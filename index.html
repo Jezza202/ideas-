@@ -77,7 +77,20 @@ main{max-width:1180px;margin:0 auto;padding:0 18px}
 .tog.m input:checked::after{content:"★";color:#2a1700}
 .tog.m input:checked~span{color:var(--gold)}
 .empty{text-align:center;color:var(--muted);padding:50px 0;font-size:15px}
+.sync-panel{max-width:1180px;margin:8px auto 0;padding:0 18px}
+.sync-box{background:#17133d;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sync-box summary{cursor:pointer;font-weight:600;color:var(--cyan);list-style:none;display:flex;gap:8px;align-items:center}
+.sync-box summary::-webkit-details-marker{display:none}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sync-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.sync-field input{background:#151138;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px}
+.sync-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sync-note{grid-column:1/-1;font-size:12px;color:var(--muted);line-height:1.55}
+.sync-note a{color:var(--cyan)}
+.sync-status{font-size:12px;color:var(--gold);min-height:18px}
+.btn.small{padding:7px 11px;font-size:12px}
 footer{max-width:1180px;margin:30px auto 0;padding:0 18px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6}
+@media(max-width:700px){.sync-grid{grid-template-columns:1fr}}
 @media(max-width:600px){h1{font-size:17px}.grid{grid-template-columns:1fr}.actions{margin-left:0}}
 </style>
 </head>
@@ -136,6 +149,29 @@ footer{max-width:1180px;margin:30px auto 0;padding:0 18px;color:var(--muted);fon
   </div>
 </div>
 
+<details class="sync-panel" id="sync-panel">
+  <div class="sync-box">
+    <summary>☁️ Sync checklist across devices — secret GitHub Gist backup</summary>
+    <div class="sync-grid">
+      <label class="sync-field">GitHub classic token — only <b>gist</b> scope
+        <input id="sync-token" type="password" autocomplete="off" placeholder="ghp_… / gho_…">
+      </label>
+      <label class="sync-field">Sync gist ID
+        <input id="sync-gist" type="text" autocomplete="off" placeholder="created automatically, or paste ID on another device">
+      </label>
+      <div class="sync-actions">
+        <button class="btn small" id="btn-gist-create">Create / connect</button>
+        <button class="btn small" id="btn-gist-upload">Upload now</button>
+        <button class="btn small" id="btn-gist-download">Download now</button>
+        <button class="btn small" id="btn-gist-find">Find saved gist</button>
+        <button class="btn small danger" id="btn-gist-disconnect">Disconnect</button>
+        <span class="sync-status" id="sync-status">Not connected.</span>
+      </div>
+      <p class="sync-note">Create a token with only the <b>gist</b> scope at <a href="https://github.com/settings/tokens/new?scopes=gist&description=Fortnite%20Sprite%20Checklist%20Sync" target="_blank" rel="noopener">GitHub’s token page</a>. The token stays in this browser; only your Owned/Mastered marks are saved in a secret gist. This does <b>not</b> sign in to Epic Games or read your Fortnite account. On a phone or second PC, enter the same token, use <b>Find saved gist</b>, then <b>Download now</b>.</p>
+    </div>
+  </div>
+</details>
+
 <main>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>No sprites match your filters.</p>
@@ -143,7 +179,7 @@ footer{max-width:1180px;margin:30px auto 0;padding:0 18px;color:var(--muted);fon
 
 <footer>
   Data: fortnite.gg sprite list (381 sprites). Checked sprites are saved with <b>localStorage</b> on this device/browser and persist after closing the page.<br>
-  Use <b>Export backup</b> to download a JSON copy; <b>Import backup</b> restores it on another device. Mastered automatically marks a sprite as Owned.
+  Use <b>Export backup</b> for a JSON file; use the <b>GitHub Gist sync</b> panel to carry marks between phones and PCs. Mastered automatically marks a sprite as Owned. Sync does not connect to an Epic account.
 </footer>
 
 <script>
@@ -154,7 +190,7 @@ const VAR_LABEL = {base:"Base",gold:"Gold",quack:"Quack",candy:"Candy",galaxy:"G
 
 let state = {};
 try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){ state = {}; }
-function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function save(announce=true){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); if(announce !== false) scheduleAutoSync(); }
 
 const filters = { q:"", parent:"all", variant:"all", rarity:"all", view:"all", sort:"site" };
 
@@ -288,6 +324,137 @@ document.getElementById("file-import").addEventListener("change", e=>{
 document.getElementById("btn-reset").addEventListener("click", ()=>{
   if(confirm("Clear every Owned and Mastered mark on this checklist?")){ state = {}; save(); render(); }
 });
+
+/* ===== GitHub Gist cross-device sync (marks only; no Epic login) ===== */
+const SYNC_KEY = "fortnite-sprite-gist-sync-v1";
+let syncCfg = { token:"", gistId:"", lastAt:"" };
+try { syncCfg = Object.assign(syncCfg, JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}); } catch(e){}
+let syncBusy = false, syncTimer = null;
+
+function saveSyncCfg(){ localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); }
+function syncHeaders(){ return { Authorization:"token " + syncCfg.token.trim(), Accept:"application/vnd.github+json", "Content-Type":"application/json" }; }
+function setSyncStatus(msg, ok){
+  const el = document.getElementById("sync-status");
+  el.textContent = msg;
+  el.style.color = ok === false ? "var(--mythic)" : ok === true ? "#72d98b" : "var(--gold)";
+}
+function checklistPayload(){ return { app:"fortnite-sprite-checklist", savedAt:new Date().toISOString(), total:DATA.length, checklist:state }; }
+function normalizeChecklist(obj){
+  const c = obj && obj.checklist ? obj.checklist : obj;
+  if(!c || typeof c !== "object") return {};
+  const valid = new Set(DATA.map(d=>d.id));
+  const out = {};
+  Object.entries(c).forEach(([k,v])=>{
+    const id = Number(k);
+    if(valid.has(id) && v && typeof v === "object"){
+      out[id] = {};
+      if(v.o) out[id].o = 1;
+      if(v.m) out[id].m = 1;
+    }
+  });
+  return out;
+}
+function mergeChecklist(remote){
+  let changed = false;
+  Object.entries(remote).forEach(([rawId,v])=>{
+    const id = Number(rawId);
+    state[id] = state[id] || {};
+    if(v.o && !state[id].o){ state[id].o = 1; changed = true; }
+    if(v.m && !state[id].m){ state[id].m = 1; changed = true; }
+    if(state[id].m) state[id].o = 1;
+  });
+  return changed;
+}
+async function ghApi(method, path, body){
+  const res = await fetch("https://api.github.com" + path, { method, headers:syncHeaders(), body: body ? JSON.stringify(body) : undefined });
+  if(res.status === 401) throw new Error("Token rejected (401): create a classic token with the gist scope.");
+  if(res.status === 403) throw new Error("GitHub blocked the request (403): check token gist permission or rate limit.");
+  if(!res.ok){
+    let msg = res.status;
+    try { const j = await res.json(); msg = j.message || msg; } catch(e){}
+    throw new Error("GitHub error: " + msg);
+  }
+  return res.json();
+}
+async function connectGist(){
+  if(!syncCfg.token.trim()){ setSyncStatus("Paste a GitHub gist token first.", false); return; }
+  syncBusy = true; setSyncStatus("Connecting…");
+  try{
+    const me = await ghApi("GET", "/user");
+    if(syncCfg.gistId.trim()){
+      await ghApi("GET", "/gists/" + syncCfg.gistId.trim());
+      syncCfg.lastAt = new Date().toISOString(); saveSyncCfg();
+      setSyncStatus("Connected as @" + me.login + ".", true); fillSyncForm(); return;
+    }
+    const payload = checklistPayload();
+    const gist = await ghApi("POST", "/gists", {
+      description:"Fortnite Sprite Checklist sync", public:false,
+      files:{ "sprite-checklist.json":{ content: JSON.stringify(payload, null, 2) } }
+    });
+    syncCfg.gistId = gist.id; syncCfg.lastAt = payload.savedAt; saveSyncCfg();
+    setSyncStatus("Secret gist created. Connected as @" + me.login + ".", true); fillSyncForm();
+  }catch(err){ setSyncStatus(err.message, false); }
+  finally{ syncBusy = false; }
+}
+async function uploadNow(silent){
+  if(syncBusy) return;
+  if(!syncCfg.token.trim() || !syncCfg.gistId.trim()){ if(!silent) setSyncStatus("Connect a token and gist first.", false); return; }
+  syncBusy = true;
+  try{
+    const payload = checklistPayload();
+    await ghApi("PATCH", "/gists/" + syncCfg.gistId.trim(), { files:{ "sprite-checklist.json":{ content: JSON.stringify(payload, null, 2) } } });
+    syncCfg.lastAt = payload.savedAt; saveSyncCfg();
+    if(!silent) setSyncStatus("Uploaded " + Object.keys(state).length + " marked sprites.", true);
+  }catch(err){ if(!silent) setSyncStatus(err.message, false); }
+  finally{ syncBusy = false; }
+}
+async function downloadNow(){
+  if(syncBusy) return;
+  if(!syncCfg.token.trim() || !syncCfg.gistId.trim()){ setSyncStatus("Connect a token and gist first.", false); return; }
+  syncBusy = true; setSyncStatus("Downloading…");
+  try{
+    const gist = await ghApi("GET", "/gists/" + syncCfg.gistId.trim());
+    const file = gist.files["sprite-checklist.json"];
+    const remote = normalizeChecklist(JSON.parse(file.content));
+    const changed = mergeChecklist(remote);
+    save(false); render();
+    syncCfg.lastAt = new Date().toISOString(); saveSyncCfg();
+    setSyncStatus(changed ? "Downloaded and merged your marks." : "Gist already matches this device.", true);
+  }catch(err){ setSyncStatus(err.message, false); }
+  finally{ syncBusy = false; }
+}
+async function findGist(){
+  if(!syncCfg.token.trim()){ setSyncStatus("Paste a GitHub gist token first.", false); return; }
+  syncBusy = true; setSyncStatus("Looking for your checklist gist…");
+  try{
+    const gists = await ghApi("GET", "/gists?per_page=100");
+    const hit = gists.find(g => g.files && g.files["sprite-checklist.json"]);
+    if(!hit){ setSyncStatus("No checklist gist found on this account. Create one first.", false); }
+    else{ syncCfg.gistId = hit.id; saveSyncCfg(); fillSyncForm(); setSyncStatus("Found gist " + hit.id.slice(0,8) + "… press Download now.", true); }
+  }catch(err){ setSyncStatus(err.message, false); }
+  finally{ syncBusy = false; }
+}
+function fillSyncForm(){
+  document.getElementById("sync-token").value = syncCfg.token || "";
+  document.getElementById("sync-gist").value = syncCfg.gistId || "";
+  if(syncCfg.gistId) setSyncStatus("Connected. Last sync: " + (syncCfg.lastAt ? new Date(syncCfg.lastAt).toLocaleString() : "unknown"), true);
+}
+function disconnect(){
+  if(!confirm("Disconnect this browser from the gist? Local marks stay on this device.")) return;
+  syncCfg = { token:"", gistId:"", lastAt:"" };
+  localStorage.removeItem(SYNC_KEY); fillSyncForm(); setSyncStatus("Disconnected.", true);
+}
+function scheduleAutoSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(()=>uploadNow(true), 4000); }
+
+document.getElementById("sync-token").addEventListener("input", e => { syncCfg.token = e.target.value.trim(); });
+document.getElementById("sync-gist").addEventListener("input", e => { syncCfg.gistId = e.target.value.trim(); });
+document.getElementById("btn-gist-create").addEventListener("click", connectGist);
+document.getElementById("btn-gist-upload").addEventListener("click", ()=>uploadNow(false));
+document.getElementById("btn-gist-download").addEventListener("click", downloadNow);
+document.getElementById("btn-gist-find").addEventListener("click", findGist);
+document.getElementById("btn-gist-disconnect").addEventListener("click", disconnect);
+fillSyncForm();
+if(syncCfg.token.trim() && syncCfg.gistId.trim() && Object.keys(state).length === 0) downloadNow();
 
 render();
 </script>
