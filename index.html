@@ -51,7 +51,13 @@ h1{font-family:'Bungee',cursive;font-size:23px;letter-spacing:1px;line-height:1.
 #btn-max-season{border-color:var(--gold);color:var(--gold)}
 
 main{max-width:1180px;margin:0 auto;padding:0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;margin-top:14px}
+#sections{display:flex;flex-direction:column;gap:20px;margin-top:14px}
+.season{display:flex;flex-direction:column;gap:10px}
+.season-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-left:3px solid var(--cyan);padding:3px 0 3px 12px}
+.season-title{font-family:'Bungee',cursive;font-size:16px;letter-spacing:.6px;color:var(--text)}
+.season-meta{font-size:12px;color:var(--muted)}
+.season-meta b{color:var(--gold)}
+.season-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
 .card{position:relative;display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px;transition:border-color .15s,transform .12s}
 .card:hover{transform:translateY(-2px)}
 .card.owned{border-color:#3fae62;background:linear-gradient(180deg,#1d3326,#19291f)}
@@ -92,7 +98,7 @@ main{max-width:1180px;margin:0 auto;padding:0 18px}
 .btn.small{padding:7px 11px;font-size:12px}
 footer{max-width:1180px;margin:30px auto 0;padding:0 18px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6}
 @media(max-width:700px){.sync-grid{grid-template-columns:1fr}}
-@media(max-width:600px){h1{font-size:17px}.grid{grid-template-columns:1fr}.actions{margin-left:0}}
+@media(max-width:600px){h1{font-size:17px}.season-grid{grid-template-columns:1fr}.actions{margin-left:0}}
 </style>
 </head>
 <body>
@@ -178,7 +184,7 @@ footer{max-width:1180px;margin:30px auto 0;padding:0 18px;color:var(--muted);fon
 </details>
 
 <main>
-  <div class="grid" id="grid"></div>
+  <div id="sections"></div>
   <p class="empty" id="empty" hidden>No sprites match your filters.</p>
 </main>
 
@@ -192,6 +198,7 @@ const DATA = [{"id":1,"n":"Water","p":"Water","v":"base","r":"rare","s":"C7 S3",
 const STORE_KEY = "fortnite-sprite-checklist-v1";
 const RAR_LABEL = {special:"Special",rare:"Rare",epic:"Epic",legendary:"Legendary",mythic:"Mythic"};
 const VAR_LABEL = {base:"Base",gold:"Gold",quack:"Quack",candy:"Candy",galaxy:"Galaxy",gem:"Gem",holofoil:"Holofoil",cube:"Cube",cheatmaster:"Cheat Master",hacker:"Hacker",reaper:"Reaper",tricktreat:"Trick or Treat",jeweled:"Jeweled",cursed:"Cursed",frozen:"Frozen",i:"Infinite",specialevent:"Special Event"};
+const SEASON_ORDER = [...new Map(DATA.filter(d=>d.s).map(d=>[d.s,d])).keys()];
 
 let state = {};
 try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){ state = {}; }
@@ -199,7 +206,7 @@ function save(announce=true){ localStorage.setItem(STORE_KEY, JSON.stringify(sta
 
 const filters = { q:"", parent:"all", variant:"all", rarity:"all", season:"all", view:"all", sort:"site" };
 
-const grid = document.getElementById("grid");
+const sections = document.getElementById("sections");
 const emptyEl = document.getElementById("empty");
 
 function fmtCost(n){ return n ? n.toLocaleString("en-US") : ""; }
@@ -223,14 +230,12 @@ function filtered(){
   return list;
 }
 
-function render(){
-  const list = filtered();
-  grid.innerHTML = list.map(it => {
-    const s = state[it.id] || {};
-    const cls = ["card", s.o ? "owned" : "", s.m ? "mastered" : ""].filter(Boolean).join(" ");
-    const cost = it.c ? `<span class="chip c-cost">${fmtCost(it.c)} V-B</span>` : "";
-    const img = it.img ? `<img loading="lazy" src="${it.img}" alt="${it.n}" onerror="this.remove()">` : "";
-    return `
+function cardHTML(it){
+  const s = state[it.id] || {};
+  const cls = ["card", s.o ? "owned" : "", s.m ? "mastered" : ""].filter(Boolean).join(" ");
+  const cost = it.c ? `<span class="chip c-cost">${fmtCost(it.c)} V-B</span>` : "";
+  const img = it.img ? `<img loading="lazy" src="${it.img}" alt="${it.n}" onerror="this.remove()">` : "";
+  return `
     <div class="${cls}" data-id="${it.id}">
       <span class="thumb">${img}</span>
       <span class="meta">
@@ -248,7 +253,32 @@ function render(){
         <label class="tog m"><input type="checkbox" class="cb-m" ${s.m?"checked":""}><span>★ Mastered</span></label>
       </span>
     </div>`;
-  }).join("");
+}
+
+function render(){
+  const list = filtered();
+  const bySeason = new Map();
+  list.forEach(it => {
+    if(!bySeason.has(it.s)) bySeason.set(it.s, []);
+    bySeason.get(it.s).push(it);
+  });
+
+  let html = "";
+  SEASON_ORDER.forEach(season => {
+    const items = bySeason.get(season) || [];
+    if(!items.length) return;
+    const ownedN = items.filter(x => (state[x.id]||{}).o).length;
+    const masteredN = items.filter(x => (state[x.id]||{}).m).length;
+    html += `
+    <section class="season" data-season="${season}">
+      <header class="season-head">
+        <h2 class="season-title">${season}</h2>
+        <span class="season-meta"><b>${masteredN}</b> mastered · <b>${ownedN}</b> owned · ${items.length} sprites</span>
+      </header>
+      <div class="season-grid">${items.map(cardHTML).join("")}</div>
+    </section>`;
+  });
+  sections.innerHTML = html;
   emptyEl.hidden = list.length !== 0;
 
   const owned = DATA.filter(x => (state[x.id]||{}).o).length;
@@ -261,7 +291,7 @@ function render(){
   document.getElementById("bar-fill").style.width = pct + "%";
 }
 
-grid.addEventListener("change", e => {
+sections.addEventListener("change", e => {
   const card = e.target.closest(".card");
   if(!card) return;
   const id = Number(card.dataset.id);
@@ -290,9 +320,8 @@ grid.addEventListener("change", e => {
 
   document.getElementById("rarity-sel").addEventListener("change", e=>{ filters.rarity = e.target.value; render(); });
 
-  const seasons = [...new Map(DATA.filter(d=>d.s).map(d=>[d.s,d])).keys()];
   const seasonSel = document.getElementById("season-sel");
-  seasons.forEach(s=>{
+  SEASON_ORDER.forEach(s=>{
     const count = DATA.filter(d=>d.s === s).length;
     const o = document.createElement("option");
     o.value = s;
