@@ -178,6 +178,7 @@ footer{max-width:1180px;margin:30px auto 0;padding:0 18px;color:var(--muted);fon
       <button class="btn" id="btn-own-all" title="Mark every sprite as Owned">✓ Own all</button>
       <button class="btn" id="btn-master-all" title="Mark every sprite as Owned and Mastered">★ Master all</button>
       <button class="btn" id="btn-max-season" title="Mark every sprite in the selected season as Owned and Mastered">★ Max season</button>
+      <button class="btn" id="btn-own-season" title="Mark every sprite in the selected season as Owned">✓ Own season</button>
       <button class="btn" id="btn-export">⬇ Export backup</button>
       <button class="btn" id="btn-import">⬆ Import backup</button>
       <button class="btn danger" id="btn-reset">✕ Reset all</button>
@@ -422,6 +423,21 @@ document.getElementById("btn-own-all").addEventListener("click", ()=>{
   save(); render();
   alert(`Marked ${DATA.length} sprites as Owned.`);
 });
+  
+ document.getElementById("btn-own-season").addEventListener("click", ()=>{
+ const season = filters.season;
+ const list = DATA.filter(it => season === "all" || it.s === season);
+ const label = season === "all" ? `every sprite (${list.length})` : `${season} (${list.length} sprites)`;
+ if(!confirm(`Mark ${label} as Owned? Existing Mastered marks are kept.`)) return;
+ list.forEach(it => {
+ state[it.id] = state[it.id] || {};
+ state[it.id].o = 1;
+ });
+ save();
+ render();
+ alert(`Marked ${list.length} sprites as Owned.`);
+});
+
 
 document.getElementById("btn-master-all").addEventListener("click", ()=>{
   if(!confirm(`Mark all ${DATA.length} sprites as Owned and Mastered?`)) return;
