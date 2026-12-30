@@ -2,571 +2,316 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Merge Market — Walk, Buy, Merge!</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortnite Sprite Checklist — fortnite.gg Sprite Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#171e28; --panel:#222c3a; --panel2:#2a3546; --line:#3a4759;
-    --gold:#ffd166; --good:#7ee787; --bad:#ff7b72; --text:#e8eef6; --muted:#9fb0c3;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:"Baloo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
-    display:flex; flex-direction:column; align-items:center; padding:14px;
-  }
-  h1{font-size:22px; letter-spacing:.5px; margin-bottom:10px; color:var(--gold);
-     text-shadow:0 2px 8px rgba(255,209,102,.25)}
-  #app{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; align-items:flex-start; max-width:1340px}
-  #world-wrap{position:relative; width:min(960px,96vw)}
-  canvas{
-    width:100%; display:block; border-radius:14px; border:2px solid var(--line);
-    box-shadow:0 10px 30px rgba(0,0,0,.45); background:#79b35a; touch-action:none;
-  }
-  /* ================= Sidebar ================= */
-  aside{width:340px; display:flex; flex-direction:column; gap:12px}
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
-  .hud-row{display:flex; justify-content:space-between; align-items:center; gap:10px}
-  .gold{font-size:26px; font-weight:800; color:var(--gold)}
-  .income{font-size:13px; color:var(--good); font-weight:600}
-  .muted{color:var(--muted); font-size:12px}
-  .bar{height:12px; background:#151c26; border-radius:8px; overflow:hidden; margin-top:6px}
-  .bar>div{height:100%; width:0%; border-radius:8px; background:var(--good); transition:width .25s}
-  .bar.full>div{background:var(--bad)}
-  #capText{font-size:13px; font-weight:700; margin-top:4px}
-  .btnrow{display:flex; gap:8px}
-  button{
-    flex:1; background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:10px; padding:8px 10px; font-family:inherit; font-weight:700; font-size:13px;
-    cursor:pointer;
-  }
-  button:hover{background:#334054}
-  /* inventory 10x10 */
-  #inv{display:grid; grid-template-columns:repeat(10,1fr); gap:3px}
-  .cell{aspect-ratio:1; background:#1b2430; border:1px solid #2b3646; border-radius:6px;
-        position:relative; display:flex; align-items:center; justify-content:center; min-width:0}
-  .cell .ic{font-size:15px; line-height:1}
-  .cell .cnt{position:absolute; bottom:0; right:2px; font-size:9px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000}
-  .cell .stars{position:absolute; top:0; left:2px; font-size:7px; color:var(--gold); letter-spacing:-1px}
-  /* merge legend */
-  .legend{font-size:12px; display:flex; flex-direction:column; gap:5px}
-  .legend .f{display:flex; align-items:center; gap:6px}
-  .legend .chain{color:var(--muted); font-weight:600}
-  /* toasts */
-  #toasts{display:flex; flex-direction:column; gap:6px; min-height:0}
-  .toast{padding:7px 10px; border-radius:10px; font-size:13px; font-weight:600;
-         background:var(--panel2); border-left:4px solid var(--muted); animation:pop .18s ease}
-  .toast.good{border-left-color:var(--good)}
-  .toast.bad{border-left-color:var(--bad)}
-  .toast.fade{opacity:0; transition:opacity .4s}
-  @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
-  .help{font-size:12px; color:var(--muted); line-height:1.7}
-  .help b{color:var(--text)}
-  kbd{background:#151c26; border:1px solid var(--line); border-radius:5px; padding:1px 6px;
-      font-size:11px; font-family:inherit; color:var(--gold)}
-  /* ---- mobile / touch ---- */
-  #touchBuy{
-    display:none; position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
-    background:linear-gradient(180deg,#ffd166,#f0a92e); color:#4a2f00; border:none;
-    font-family:inherit; font-weight:800; font-size:17px; padding:13px 24px; border-radius:999px;
-    box-shadow:0 6px 18px rgba(0,0,0,.45); cursor:pointer; z-index:5; white-space:nowrap;
-  }
-  #touchBuy:active{ transform:translateX(-50%) scale(.95); }
-  @media (max-width:860px){
-    body{padding:8px}
-    #app{flex-direction:column; align-items:center}
-    aside{width:100%; max-width:620px}
-    h1{font-size:19px; margin-bottom:8px}
-    .cell .ic{font-size:13px}
-    #inv{gap:2px}
-  }
+:root{
+  --bg1:#0b0922; --bg2:#191343; --card:#211b4b; --card2:#282259;
+  --line:#3b3282; --text:#eef0ff; --muted:#a8a4d8;
+  --cyan:#4dd8ff; --gold:#ffb020;
+  --rare:#3b9bff; --epic:#b15cff; --legendary:#ff9b21; --mythic:#ff4d6d; --special:#8b93b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Rubik',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);
+  background:radial-gradient(1100px 560px at 85% -10%,#2c2372 0%,transparent 60%),
+             radial-gradient(900px 480px at -10% 25%,#17375f 0%,transparent 55%),
+linear-gradient(180deg,var(--bg1),var(--bg2));
+  min-height:100vh;padding-bottom:60px;
+}
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,9,34,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:14px 18px 12px}
+.title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:30px}
+h1{font-family:'Bungee',cursive;font-size:23px;letter-spacing:1px;line-height:1.1;
+  background:linear-gradient(90deg,#4dd8ff,#b15cff 55%,#ff5ca8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{color:var(--muted);font-size:13px;width:100%;margin-top:3px}
+.subtitle b{color:var(--cyan)}
+.stats{margin-top:12px}
+.stat-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stat-line b{color:var(--text)} .pct{color:var(--gold);font-weight:700}
+.bar{height:10px;background:#120e30;border:1px solid var(--line);border-radius:99px;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4dd8ff,#b15cff,#ffb020);transition:width .35s ease}
+
+.toolbar{max-width:1180px;margin:16px auto 6px;padding:0 18px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 220px;background:#151138;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 14px;font-size:14px;outline:none;font-family:inherit}
+.search:focus{border-color:var(--cyan)}
+.sel{background:#191544;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;font-family:inherit;cursor:pointer;max-width:220px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:#191544;color:var(--muted);border:0;padding:9px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.seg button.active{background:#2a5dbb;color:#fff;font-weight:600}
+.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#221c56;color:var(--text);border-radius:10px;padding:9px 13px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn:hover{border-color:var(--cyan)}
+.btn.danger:hover{border-color:var(--mythic);color:var(--mythic)}
+
+main{max-width:1180px;margin:0 auto;padding:0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;margin-top:14px}
+.card{position:relative;display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px;transition:border-color .15s,transform .12s}
+.card:hover{transform:translateY(-2px)}
+.card.owned{border-color:#3fae62;background:linear-gradient(180deg,#1d3326,#19291f)}
+.card.mastered{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,176,32,.35) inset}
+.thumb{flex:0 0 72px;width:72px;height:72px;border-radius:12px;background:radial-gradient(circle at 30% 25%,#3a3190,#171238);overflow:hidden;position:relative;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.name{font-size:14px;font-weight:600;line-height:1.25;word-break:break-word}
+.parent{font-size:11px;color:var(--muted)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding:2px 8px;border-radius:99px}
+.r-rare{background:var(--rare);color:#05182e}.r-epic{background:var(--epic);color:#fff}
+.r-legendary{background:var(--legendary);color:#2a1700}.r-mythic{background:var(--mythic);color:#fff}
+.r-special{background:var(--special);color:#0c0a24}
+.c-var{background:#123a4a;color:#9fe6ff;text-transform:none;letter-spacing:0;font-weight:600}
+.c-sea{background:#2b2760;color:#c8c4f0;text-transform:none;letter-spacing:0;font-weight:600}
+.c-cost{background:#3a2c0c;color:var(--gold);text-transform:none;letter-spacing:0;font-weight:600}
+.toggles{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+.tog{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+.tog input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:6px;border:2px solid var(--line);background:#120e30;cursor:pointer;position:relative;flex:0 0 auto}
+.tog input:checked{background:#3fae62;border-color:#3fae62}
+.tog input:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#08220f;font-weight:900;font-size:12px}
+.tog.m input:checked{background:var(--gold);border-color:var(--gold)}
+.tog.m input:checked::after{content:"★";color:#2a1700}
+.tog.m input:checked~span{color:var(--gold)}
+.empty{text-align:center;color:var(--muted);padding:50px 0;font-size:15px}
+footer{max-width:1180px;margin:30px auto 0;padding:0 18px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6}
+@media(max-width:600px){h1{font-size:17px}.grid{grid-template-columns:1fr}.actions{margin-left:0}}
 </style>
 </head>
 <body>
-  <h1>🛒 Merge Market</h1>
-  <div id="app">
-    <div id="world-wrap">
-      <canvas id="game" width="960" height="600"></canvas>
-      <button id="touchBuy" type="button"></button>
+<header class="top">
+  <div class="top-inner">
+    <div class="title-row">
+      <span class="logo">👾</span>
+      <div>
+        <h1>Fortnite Sprite Checklist</h1>
+        <div class="subtitle">All <b>381</b> sprites from the fortnite.gg sprite list — tick the ones you own and mastered. Progress saves automatically in this browser.</div>
+      </div>
     </div>
-    <aside>
-      <div class="card">
-        <div class="hud-row">
-          <div><div class="gold" id="gold">0g</div><div class="income" id="income">+0.0g/s</div></div>
-          <div class="muted" id="hudHint">Walk onto a shop pad<br>and press <kbd>E</kbd></div>
-        </div>
-        <div class="bar" id="capBar"><div id="capFill"></div></div>
-        <div id="capText">0 / 100 items</div>
+    <div class="stats">
+      <div class="stat-line">
+        <span>⭐ Owned <b id="s-owned">0</b> · 👑 Mastered <b id="s-mastered">0</b> · Missing <b id="s-missing">0</b></span>
+        <span><b id="s-total">381</b> sprites · <span class="pct" id="s-pct">0%</span> owned</span>
       </div>
-
-      <div class="card">
-        <div class="hud-row" style="margin-bottom:8px">
-          <strong style="font-size:14px">🎒 Inventory</strong>
-          <span class="muted">3 identical → auto-merge</span>
-        </div>
-        <div id="inv"></div>
-      </div>
-
-      <div class="card">
-        <strong style="font-size:13px;display:block;margin-bottom:6px">⛓ Merge chains</strong>
-        <div class="legend" id="legend"></div>
-      </div>
-
-      <div class="card">
-        <div class="btnrow">
-          <button id="muteBtn">🔊 Sound: On</button>
-          <button id="resetBtn">🔄 Reset Game</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="help">
-          <b>Move:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys; on touch screens, tap a spot to walk there<br>
-          <b>Buy (desktop):</b> stand on a coloured pad and press <kbd>E</kbd>, or click the pad while near it<br>
-          <b>Buy (touch):</b> tap a pad to walk to it, then tap the big <b>BUY</b> button that appears<br>
-          <b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
-          <b>Earn:</b> walk over 💰 coins; every item also generates gold per second (better tiers earn more)
-        </div>
-      </div>
-
-      <div class="card">
-        <div id="toasts"></div>
-      </div>
-    </aside>
+      <div class="bar"><i id="bar-fill"></i></div>
+    </div>
   </div>
+</header>
+
+<div class="toolbar">
+  <div class="row">
+    <input class="search" id="search" type="search" placeholder="Search sprites… e.g. Peely, Gold Water, Nox">
+    <select class="sel" id="parent-sel"><option value="all">All sprites (groups)</option></select>
+<select class="sel" id="variant-sel">
+      <option value="all">All variants</option>
+    </select>
+    <select class="sel" id="rarity-sel">
+      <option value="all">All rarities</option>
+      <option value="rare">Rare</option>
+      <option value="epic">Epic</option>
+      <option value="legendary">Legendary</option>
+      <option value="mythic">Mythic</option>
+      <option value="special">Special</option>
+    </select>
+    <select class="sel" id="sort-sel">
+      <option value="site">Order: fortnite.gg</option>
+      <option value="az">Name: A → Z</option>
+      <option value="za">Name: Z → A</option>
+    </select>
+    <div class="seg" id="view-seg">
+      <button data-view="all" class="active">All</button>
+      <button data-view="owned">Owned</button>
+      <button data-view="mastered">Mastered</button>
+      <button data-view="missing">Missing</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btn-export">⬇ Export backup</button>
+      <button class="btn" id="btn-import">⬆ Import backup</button>
+<button class="btn danger" id="btn-reset">✕ Reset all</button>
+      <input type="file" id="file-import" accept="application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>No sprites match your filters.</p>
+</main>
+
+<footer>
+  Data: fortnite.gg sprite list (381 sprites). Checked sprites are saved with <b>localStorage</b> on this device/browser and persist after closing the page.<br>
+  Use <b>Export backup</b> to download a JSON copy; <b>Import backup</b> restores it on another device. Mastered automatically marks a sprite as Owned.
+</footer>
 
 <script>
-"use strict";
-/* ============================================================
-   Merge Market — top-down walk-around shop & merge game
-   HTML + vanilla JavaScript (single self-contained file)
-   ============================================================ */
+const DATA = [{"id":1,"n":"Water","p":"Water","v":"base","r":"rare","s":"C7 S3","c":1250,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Unvault_Ch7S3_ui_L.webp"},{"id":4,"n":"Gold Water","p":"Water","v":"gold","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Gold_ui_L.webp"},{"id":84,"n":"Quack Water","p":"Water","v":"quack","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Quack_ui_L.webp"},{"id":2,"n":"Gummy Water","p":"Water","v":"candy","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Candy_ui_L.webp"},{"id":3,"n":"Galaxy Water","p":"Water","v":"galaxy","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Galaxy_ui_L.webp"},{"id":76,"n":"Gem Water","p":"Water","v":"gem","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Gem_ui_L.webp"},{"id":43,"n":"Holofoil Water","p":"Water","v":"holofoil","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Holofoil_ui_L.webp"},{"id":5,"n":"Earth","p":"Earth","v":"base","r":"rare","s":"C7 S3","c"
+:1250,"img":""},{"id":8,"n":"Gold Earth","p":"Earth","v":"gold","r":"special","s":"C7 S3","c":1500,"img":""},{"id":87,"n":"Quack Earth","p":"Earth","v":"quack","r":"special","s":"C7 S3","c":1500,"img":""},{"id":6,"n":"Gummy Earth","p":"Earth","v":"candy","r":"special","s":"C7 S3","c":1500,"img":""},{"id":7,"n":"Galaxy Earth","p":"Earth","v":"galaxy","r":"special","s":"C7 S3","c":1500,"img":""},{"id":86,"n":"Cube Earth","p":"Earth","v":"cube","r":"special","s":"C7 S3","c":1500,"img":""},{"id":45,"n":"Gem Earth","p":"Earth","v":"gem","r":"special","s":"C7 S3","c":1500,"img":""},{"id":9,"n":"Fire","p":"Fire","v":"base","r":"rare","s":"C7 S3","c":1250,"img":""},{"id":12,"n":"Gold Fire","p":"Fire","v":"gold","r":"special","s":"C7 S3","c":1500,"img":""},{"id":90,"n":"Quack Fire","p":"Fire","v":"quack","r":"special","s":"C7 S3","c":1500,"img":""},{"id":10,"n":"Gummy Fire","p":"Fire","v":"candy","r":"special","s":"C7 S3","c":1500,"img":""},{"id":11,"n":"Galaxy Fire","p":"Fire","v":"galaxy","r":"special","s":"C7 S3","c":1500,"img":""},{"id":89,"n":"Cube Fire","p":"Fire","v":"cube","r":"special","s":"C7 S3","c":1500,"img":""},{"id":46,"n":"Holofoil Fire","p":"Fire","v":"holofoil","r":"special","s":"C7 S3","c":1500,"img":""},{"id":13,"n":"Duck","p":"Duck","v":"base","r":"epic","s":"C7 S3","c":1500,"img":""},{"id":16,"n":"Gold Duck","p":"Duck","v":"gold","r":"special","s":"C7 S3","c":1800,"img":""},{"id":14,"n":"Gummy Duck","p":"Duck","v":"candy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":15,"n":"Galaxy Duck","p":"Duck","v":"galaxy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":44,"n":"Gem Duck","p":"Duck","v":"gem","r":"special","s":"C7 S3","c":1800,"img":""},{"id":17,"n":"Ghost","p":"Ghost","v":"base","r":"epic","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Ghost_Unvault_L.webp"},{"id":20,"n":"Gold Ghost","p":"Ghost","v":"gold","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_B
+R_Creature_Sprite_Ghost_Gold_L.webp"},{"id":18,"n":"Gummy Ghost","p":"Ghost","v":"candy","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Ghost_Candy_L.webp"},{"id":19,"n":"Galaxy Ghost","p":"Ghost","v":"galaxy","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Ghost_Galaxy_L.webp"},{"id":48,"n":"Holofoil Ghost","p":"Ghost","v":"holofoil","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Ghost_Holo_L.webp"},{"id":37,"n":"Demon","p":"Demon","v":"base","r":"epic","s":"C7 S3","c":1500,"img":""},{"id":40,"n":"Gold Demon","p":"Demon","v":"gold","r":"special","s":"C7 S3","c":1800,"img":""},{"id":38,"n":"Gummy Demon","p":"Demon","v":"candy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":39,"n":"Galaxy Demon","p":"Demon","v":"galaxy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":47,"n":"Gem Demon","p":"Demon","v":"gem","r":"special","s":"C7 S3","c":1800,"img":""},{"id":29,"n":"King","p":"King","v":"base","r":"epic","s":"C7 S3","c":1500,"img":""},{"id":32,"n":"Gold King","p":"King","v":"gold","r":"special","s":"C7 S3","c":1800,"img":""},{"id":30,"n":"Gummy King","p":"King","v":"candy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":31,"n":"Galaxy King","p":"King","v":"galaxy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":73,"n":"Holofoil King","p":"King","v":"holofoil","r":"special","s":"C7 S3","c":1800,"img":""},{"id":21,"n":"Dream","p":"Dream","v":"base","r":"legendary","s":"C7 S3","c":1750,"img":""},{"id":24,"n":"Gold Dream","p":"Dream","v":"gold","r":"special","s":"C7 S3","c":2100,"img":""},{"id":22,"n":"Gummy Dream","p":"Dream","v":"candy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":23,"n":"Galaxy Dream","p":"Dream","v":"galaxy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":99,"n":"Cube Dream","p":"Dream","v":"cube","r":"special","s":"C7 S3","c":2100,"img":""},{"id":25,"
+n":"Punk","p":"Punk","v":"base","r":"legendary","s":"C7 S3","c":1750,"img":""},{"id":28,"n":"Gold Punk","p":"Punk","v":"gold","r":"special","s":"C7 S3","c":2100,"img":""},{"id":26,"n":"Gummy Punk","p":"Punk","v":"candy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":27,"n":"Galaxy Punk","p":"Punk","v":"galaxy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":106,"n":"Cube Punk","p":"Punk","v":"cube","r":"special","s":"C7 S3","c":2100,"img":""},{"id":41,"n":"Burnt Peanut","p":"Burnt Peanut","v":"base","r":"mythic","s":"C7 S3","c":2000,"img":""},{"id":33,"n":"Zero Point","p":"Zero Point","v":"base","r":"mythic","s":"C7 S3","c":2000,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_ui_L.webp"},{"id":36,"n":"Gold Zero Point","p":"Zero Point","v":"gold","r":"special","s":"C7 S3","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_Gold_ui_L.webp"},{"id":113,"n":"Quack Zero Point","p":"Zero Point","v":"quack","r":"special","s":"C7 S3","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_Quack_ui_L.webp"},{"id":34,"n":"Gummy Zero Point","p":"Zero Point","v":"candy","r":"special","s":"C7 S3","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_Candy_ui_L.webp"},{"id":35,"n":"Galaxy Zero Point","p":"Zero Point","v":"galaxy","r":"special","s":"C7 S3","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_Galaxy_ui_L.webp"},{"id":112,"n":"Cube Zero Point","p":"Zero Point","v":"cube","r":"special","s":"C7 S3","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_Cube_ui_L.webp"},{"id":82,"n":"Gem Zero Point","p":"Zero Point","v":"gem","r":"special","s":"C7 S3","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_Gem_ui_L.webp"},{"id":111,"n":"Holofoil Zero Point","p":"Zero Point","v":"holofoil","r":"special","s":"
+C7 S3","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_ZeroPoint_Holofoil_ui_L.webp"},{"id":58,"n":"Fishy","p":"Fishy","v":"base","r":"rare","s":"C7 S3","c":1250,"img":""},{"id":61,"n":"Gold Fishy","p":"Fishy","v":"gold","r":"special","s":"C7 S3","c":1500,"img":""},{"id":59,"n":"Gummy Fishy","p":"Fishy","v":"candy","r":"special","s":"C7 S3","c":1500,"img":""},{"id":60,"n":"Galaxy Fishy","p":"Fishy","v":"galaxy","r":"special","s":"C7 S3","c":1500,"img":""},{"id":116,"n":"Cube Fishy","p":"Fishy","v":"cube","r":"special","s":"C7 S3","c":1500,"img":""},{"id":62,"n":"Striker","p":"Striker","v":"base","r":"epic","s":"C7 S3","c":1500,"img":""},{"id":65,"n":"Gold Striker","p":"Striker","v":"gold","r":"special","s":"C7 S3","c":1800,"img":""},{"id":63,"n":"Gummy Striker","p":"Striker","v":"candy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":64,"n":"Galaxy Striker","p":"Striker","v":"galaxy","r":"special","s":"C7 S3","c":1800,"img":""},{"id":66,"n":"Holofoil Striker","p":"Striker","v":"holofoil","r":"special","s":"C7 S3","c":1800,"img":""},{"id":67,"n":"Aura","p":"Aura","v":"base","r":"epic","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Drifter_ui_L.webp"},{"id":71,"n":"Gold Aura","p":"Aura","v":"gold","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Drifter_Gold_ui_L.webp"},{"id":68,"n":"Gummy Aura","p":"Aura","v":"candy","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Drifter_Candy_ui_L.webp"},{"id":69,"n":"Galaxy Aura","p":"Aura","v":"galaxy","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Drifter_Galaxy_ui_L.webp"},{"id":70,"n":"Gem Aura","p":"Aura","v":"gem","r":"special","s":"C7 S3","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Drifter_Gem_ui_L.webp"},{"id":49,"n":"Boss","p"
+:"Boss","v":"base","r":"legendary","s":"C7 S3","c":1750,"img":""},{"id":50,"n":"Gold Boss","p":"Boss","v":"gold","r":"special","s":"C7 S3","c":2100,"img":""},{"id":51,"n":"Gummy Boss","p":"Boss","v":"candy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":52,"n":"Galaxy Boss","p":"Boss","v":"galaxy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":126,"n":"Cube Boss","p":"Boss","v":"cube","r":"special","s":"C7 S3","c":2100,"img":""},{"id":78,"n":"Grim","p":"Grim","v":"base","r":"mythic","s":"C7 S3","c":2000,"img":""},{"id":81,"n":"Gold Grim","p":"Grim","v":"gold","r":"special","s":"C7 S3","c":2400,"img":""},{"id":79,"n":"Gummy Grim","p":"Grim","v":"candy","r":"special","s":"C7 S3","c":2400,"img":""},{"id":80,"n":"Galaxy Grim","p":"Grim","v":"galaxy","r":"special","s":"C7 S3","c":2400,"img":""},{"id":130,"n":"Cube Grim","p":"Grim","v":"cube","r":"special","s":"C7 S3","c":2400,"img":""},{"id":128,"n":"Gem Grim","p":"Grim","v":"gem","r":"special","s":"C7 S3","c":2400,"img":""},{"id":129,"n":"Holofoil Grim","p":"Grim","v":"holofoil","r":"special","s":"C7 S3","c":2400,"img":""},{"id":74,"n":"Air","p":"Air","v":"base","r":"rare","s":"C7 S3","c":1250,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Air_Default_L.webp"},{"id":42,"n":"Gold Air","p":"Air","v":"gold","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Air_Gold_L.webp"},{"id":72,"n":"Gummy Air","p":"Air","v":"candy","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Air_Candy_L.webp"},{"id":75,"n":"Galaxy Air","p":"Air","v":"galaxy","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Air_Galaxy_L.webp"},{"id":77,"n":"Holofoil Air","p":"Air","v":"holofoil","r":"special","s":"C7 S3","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Air_Holo_L.webp"},{"id":53,"n":"Seven","p":"Seven","v":"base","r":"legendary","s":"C7 S3","c":1750,"img":"https://fortnite.gg/img/x/sprite
+s/icons/T_Icon_BR_Creature_Sprite_Seven_ui_L.webp"},{"id":56,"n":"Gold Seven","p":"Seven","v":"gold","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Seven_Gold_ui_L.webp"},{"id":54,"n":"Gummy Seven","p":"Seven","v":"candy","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Seven_Candy_ui_L.webp"},{"id":55,"n":"Galaxy Seven","p":"Seven","v":"galaxy","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Seven_Galaxy_ui_L.webp"},{"id":57,"n":"Holofoil Seven","p":"Seven","v":"holofoil","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Seven_Holofoil_ui_L.webp"},{"id":139,"n":"Batman","p":"Batman","v":"base","r":"mythic","s":"C7 S3","c":2000,"img":""},{"id":140,"n":"Gold Batman","p":"Batman","v":"gold","r":"special","s":"C7 S3","c":2400,"img":""},{"id":141,"n":"Gummy Batman","p":"Batman","v":"candy","r":"special","s":"C7 S3","c":2400,"img":""},{"id":142,"n":"Galaxy Batman","p":"Batman","v":"galaxy","r":"special","s":"C7 S3","c":2400,"img":""},{"id":146,"n":"Cube Batman","p":"Batman","v":"cube","r":"special","s":"C7 S3","c":2400,"img":""},{"id":145,"n":"Holofoil Batman","p":"Batman","v":"holofoil","r":"special","s":"C7 S3","c":2400,"img":""},{"id":148,"n":"Pollo","p":"Pollo","v":"base","r":"mythic","s":"C7 S3","c":2000,"img":""},{"id":149,"n":"Vini Jr.","p":"Vini Jr.","v":"base","r":"mythic","s":"C7 S3","c":6750,"img":""},{"id":150,"n":"Ironmouse","p":"Ironmouse","v":"base","r":"mythic","s":"C7 S3","c":6750,"img":""},{"id":138,"n":"John Wick","p":"John Wick","v":"base","r":"mythic","s":"C7 S3","c":2000,"img":""},{"id":156,"n":"Peeky Peely","p":"Peeky Peely","v":"base","r":"legendary","s":"C7 S3","c":1750,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Peely_ui_L.webp"},{"id":157,"n":"Gold Peeky Peely","p":"Peeky Peely","v":
+"gold","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Peely_Gold_ui_L.webp"},{"id":158,"n":"Gummy Peeky Peely","p":"Peeky Peely","v":"candy","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Peely_Candy_ui_L.webp"},{"id":159,"n":"Galaxy Peeky Peely","p":"Peeky Peely","v":"galaxy","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Peely_Galaxy_ui_L.webp"},{"id":160,"n":"Holofoil Peeky Peely","p":"Peeky Peely","v":"holofoil","r":"special","s":"C7 S3","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Peely_Holofoil_ui_L.webp"},{"id":151,"n":"Lootin' Llama","p":"Lootin&apos; Llama","v":"base","r":"legendary","s":"C7 S3","c":1750,"img":""},{"id":152,"n":"Gold Lootin' Llama","p":"Lootin&apos; Llama","v":"gold","r":"special","s":"C7 S3","c":2100,"img":""},{"id":153,"n":"Gummy Lootin' Llama","p":"Lootin&apos; Llama","v":"candy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":154,"n":"Galaxy Lootin' Llama","p":"Lootin&apos; Llama","v":"galaxy","r":"special","s":"C7 S3","c":2100,"img":""},{"id":155,"n":"Gem Lootin' Llama","p":"Lootin&apos; Llama","v":"gem","r":"special","s":"C7 S3","c":2100,"img":""},{"id":185,"n":"Sonic","p":"Sonic","v":"base","r":"epic","s":"C7 S4","c":1500,"img":""},{"id":187,"n":"Gold Sonic","p":"Sonic","v":"gold","r":"special","s":"C7 S4","c":1800,"img":""},{"id":186,"n":"Cheat Master Sonic","p":"Sonic","v":"cheatmaster","r":"special","s":"C7 S4","c":1800,"img":""},{"id":114,"n":"Loot Hacker Sonic","p":"Sonic","v":"hacker","r":"special","s":"C7 S4","c":1800,"img":""},{"id":210,"n":"Bounty Hunter Sonic","p":"Sonic","v":"reaper","r":"special","s":"C7 S4","c":1800,"img":""},{"id":245,"n":"Trick or Treat Sonic","p":"Sonic","v":"tricktreat","r":"special","s":"C7 S4","c":1800,"img":""},{"id":170,"n":"Tails","p":"Tails","v":"base","r":"epic","s":"C7 S4","
+c":1500,"img":""},{"id":172,"n":"Gold Tails","p":"Tails","v":"gold","r":"special","s":"C7 S4","c":1800,"img":""},{"id":171,"n":"Cheat Master Tails","p":"Tails","v":"cheatmaster","r":"special","s":"C7 S4","c":1800,"img":""},{"id":103,"n":"Loot Hacker Tails","p":"Tails","v":"hacker","r":"special","s":"C7 S4","c":1800,"img":""},{"id":203,"n":"Bounty Hunter Tails","p":"Tails","v":"reaper","r":"special","s":"C7 S4","c":1800,"img":""},{"id":238,"n":"Trick or Treat Tails","p":"Tails","v":"tricktreat","r":"special","s":"C7 S4","c":1800,"img":""},{"id":164,"n":"Shadow","p":"Shadow","v":"base","r":"epic","s":"C7 S4","c":1500,"img":""},{"id":166,"n":"Gold Shadow","p":"Shadow","v":"gold","r":"special","s":"C7 S4","c":1800,"img":""},{"id":165,"n":"Cheat Master Shadow","p":"Shadow","v":"cheatmaster","r":"special","s":"C7 S4","c":1800,"img":""},{"id":104,"n":"Loot Hacker Shadow","p":"Shadow","v":"hacker","r":"special","s":"C7 S4","c":1800,"img":""},{"id":204,"n":"Bounty Hunter Shadow","p":"Shadow","v":"reaper","r":"special","s":"C7 S4","c":1800,"img":""},{"id":239,"n":"Trick or Treat Shadow","p":"Shadow","v":"tricktreat","r":"special","s":"C7 S4","c":1800,"img":""},{"id":191,"n":"8-Bit","p":"8-Bit","v":"base","r":"rare","s":"C7 S4","c":0,"img":""},{"id":193,"n":"Gold 8-Bit","p":"8-Bit","v":"gold","r":"special","s":"C7 S4","c":0,"img":""},{"id":192,"n":"Cheat Master 8-Bit","p":"8-Bit","v":"cheatmaster","r":"special","s":"C7 S4","c":0,"img":""},{"id":117,"n":"Loot Hacker 8-Bit","p":"8-Bit","v":"hacker","r":"special","s":"C7 S4","c":0,"img":""},{"id":212,"n":"Bounty Hunter 8-Bit","p":"8-Bit","v":"reaper","r":"special","s":"C7 S4","c":0,"img":""},{"id":246,"n":"Trick or Treat 8-Bit","p":"8-Bit","v":"tricktreat","r":"special","s":"C7 S4","c":0,"img":""},{"id":161,"n":"Jackrabbit","p":"Jackrabbit","v":"base","r":"legendary","s":"C7 S4","c":1750,"img":""},{"id":162,"n":"Gold Jackrabbit","p":"Jackrabbit","v":"gold","r":"special","s":"C7 S4","c":2100,"img":""},{"id":163,"n":"Cheat Master Ja
+ckrabbit","p":"Jackrabbit","v":"cheatmaster","r":"special","s":"C7 S4","c":2100,"img":""},{"id":102,"n":"Loot Hacker Jackrabbit","p":"Jackrabbit","v":"hacker","r":"special","s":"C7 S4","c":2100,"img":""},{"id":119,"n":"Bounty Hunter Jackrabbit","p":"Jackrabbit","v":"reaper","r":"special","s":"C7 S4","c":2100,"img":""},{"id":225,"n":"Trick or Treat Jackrabbit","p":"Jackrabbit","v":"tricktreat","r":"special","s":"C7 S4","c":2100,"img":""},{"id":188,"n":"Crown","p":"Crown","v":"base","r":"mythic","s":"C7 S4","c":2000,"img":""},{"id":190,"n":"Gold Crown","p":"Crown","v":"gold","r":"special","s":"C7 S4","c":2400,"img":""},{"id":189,"n":"Cheat Master Crown","p":"Crown","v":"cheatmaster","r":"special","s":"C7 S4","c":2400,"img":""},{"id":115,"n":"Loot Hacker Crown","p":"Crown","v":"hacker","r":"special","s":"C7 S4","c":2400,"img":""},{"id":211,"n":"Bounty Hunter Crown","p":"Crown","v":"reaper","r":"special","s":"C7 S4","c":2400,"img":""},{"id":243,"n":"Trick or Treat Crown","p":"Crown","v":"tricktreat","r":"special","s":"C7 S4","c":2400,"img":""},{"id":173,"n":"Killswitch","p":"Killswitch","v":"base","r":"legendary","s":"C7 S4","c":1750,"img":""},{"id":175,"n":"Gold Killswitch","p":"Killswitch","v":"gold","r":"special","s":"C7 S4","c":2100,"img":""},{"id":174,"n":"Cheat Master Killswitch","p":"Killswitch","v":"cheatmaster","r":"special","s":"C7 S4","c":2100,"img":""},{"id":107,"n":"Loot Hacker Killswitch","p":"Killswitch","v":"hacker","r":"special","s":"C7 S4","c":2100,"img":""},{"id":206,"n":"Bounty Hunter Killswitch","p":"Killswitch","v":"reaper","r":"special","s":"C7 S4","c":2100,"img":""},{"id":241,"n":"Trick or Treat Killswitch","p":"Killswitch","v":"tricktreat","r":"special","s":"C7 S4","c":2100,"img":""},{"id":179,"n":"Klombo","p":"Klombo","v":"base","r":"mythic","s":"C7 S4","c":0,"img":""},{"id":181,"n":"Gold Klombo","p":"Klombo","v":"gold","r":"special","s":"C7 S4","c":0,"img":""},{"id":180,"n":"Cheat Master Klombo","p":"Klombo","v":"cheatmaster","r":"special","s":
+"C7 S4","c":0,"img":""},{"id":265,"n":"Quack Klombo","p":"Klombo","v":"quack","r":"special","s":"C7 S4","c":0,"img":""},{"id":109,"n":"Loot Hacker Klombo","p":"Klombo","v":"hacker","r":"special","s":"C7 S4","c":0,"img":""},{"id":208,"n":"Bounty Hunter Klombo","p":"Klombo","v":"reaper","r":"special","s":"C7 S4","c":0,"img":""},{"id":262,"n":"Trick or Treat Klombo","p":"Klombo","v":"tricktreat","r":"special","s":"C7 S4","c":0,"img":""},{"id":182,"n":"Jonesy","p":"Jonesy","v":"base","r":"rare","s":"C7 S4","c":0,"img":""},{"id":184,"n":"Gold Jonesy","p":"Jonesy","v":"gold","r":"special","s":"C7 S4","c":0,"img":""},{"id":183,"n":"Cheat Master Jonesy","p":"Jonesy","v":"cheatmaster","r":"special","s":"C7 S4","c":0,"img":""},{"id":266,"n":"Quack Jonesy","p":"Jonesy","v":"quack","r":"special","s":"C7 S4","c":0,"img":""},{"id":110,"n":"Loot Hacker Jonesy","p":"Jonesy","v":"hacker","r":"special","s":"C7 S4","c":0,"img":""},{"id":209,"n":"Bounty Hunter Jonesy","p":"Jonesy","v":"reaper","r":"special","s":"C7 S4","c":0,"img":""},{"id":244,"n":"Trick or Treat Jonesy","p":"Jonesy","v":"tricktreat","r":"special","s":"C7 S4","c":0,"img":""},{"id":176,"n":"Adventure","p":"Adventure","v":"base","r":"rare","s":"C7 S4","c":0,"img":""},{"id":178,"n":"Gold Adventure","p":"Adventure","v":"gold","r":"special","s":"C7 S4","c":0,"img":""},{"id":177,"n":"Cheat Master Adventure","p":"Adventure","v":"cheatmaster","r":"special","s":"C7 S4","c":0,"img":""},{"id":264,"n":"Quack Adventure","p":"Adventure","v":"quack","r":"special","s":"C7 S4","c":0,"img":""},{"id":108,"n":"Loot Hacker Adventure","p":"Adventure","v":"hacker","r":"special","s":"C7 S4","c":0,"img":""},{"id":207,"n":"Bounty Hunter Adventure","p":"Adventure","v":"reaper","r":"special","s":"C7 S4","c":0,"img":""},{"id":242,"n":"Trick or Treat Adventure","p":"Adventure","v":"tricktreat","r":"special","s":"C7 S4","c":0,"img":""},{"id":167,"n":"Bush","p":"Bush","v":"base","r":"rare","s":"C7 S4","c":100,"img":""},{"id":169,"n":"Gold Bush","p":"
+Bush","v":"gold","r":"special","s":"C7 S4","c":1500,"img":""},{"id":168,"n":"Cheat Master Bush","p":"Bush","v":"cheatmaster","r":"special","s":"C7 S4","c":1500,"img":""},{"id":263,"n":"Quack Bush","p":"Bush","v":"quack","r":"special","s":"C7 S4","c":1500,"img":""},{"id":105,"n":"Loot Hacker Bush","p":"Bush","v":"hacker","r":"special","s":"C7 S4","c":1500,"img":""},{"id":205,"n":"Bounty Hunter Bush","p":"Bush","v":"reaper","r":"special","s":"C7 S4","c":1500,"img":""},{"id":240,"n":"Trick or Treat Bush","p":"Bush","v":"tricktreat","r":"special","s":"C7 S4","c":1500,"img":""},{"id":194,"n":"Storm Scout","p":"Storm Scout","v":"base","r":"rare","s":"C7 S4","c":1250,"img":""},{"id":196,"n":"Gold Storm Scout","p":"Storm Scout","v":"gold","r":"special","s":"C7 S4","c":1500,"img":""},{"id":195,"n":"Cheat Master Storm Scout","p":"Storm Scout","v":"cheatmaster","r":"special","s":"C7 S4","c":1500,"img":""},{"id":118,"n":"Loot Hacker Storm Scout","p":"Storm Scout","v":"hacker","r":"special","s":"C7 S4","c":1500,"img":""},{"id":218,"n":"Bounty Hunter Storm Scout","p":"Storm Scout","v":"reaper","r":"special","s":"C7 S4","c":1500,"img":""},{"id":247,"n":"Trick or Treat Storm Scout","p":"Storm Scout","v":"tricktreat","r":"special","s":"C7 S4","c":1500,"img":""},{"id":92,"n":"Mega Man","p":"Mega Man","v":"base","r":"rare","s":"C7 S4","c":1250,"img":""},{"id":83,"n":"Overshield","p":"Overshield","v":"base","r":"rare","s":"C7 S4","c":1500,"img":""},{"id":88,"n":"Gold Overshield","p":"Overshield","v":"gold","r":"special","s":"C7 S4","c":1800,"img":""},{"id":85,"n":"Cheat Master Overshield","p":"Overshield","v":"cheatmaster","r":"special","s":"C7 S4","c":1800,"img":""},{"id":91,"n":"Loot Hacker Overshield","p":"Overshield","v":"hacker","r":"special","s":"C7 S4","c":1800,"img":""},{"id":125,"n":"Bounty Hunter Overshield","p":"Overshield","v":"reaper","r":"special","s":"C7 S4","c":1800,"img":""},{"id":233,"n":"Trick or Treat Overshield","p":"Overshield","v":"tricktreat","r":"special","s":"C
+7 S4","c":1800,"img":""},{"id":93,"n":"X-Ray","p":"X-Ray","v":"base","r":"legendary","s":"C7 S4","c":1750,"img":""},{"id":95,"n":"Gold X-Ray","p":"X-Ray","v":"gold","r":"special","s":"C7 S4","c":2100,"img":""},{"id":94,"n":"Cheatmaster X-Ray","p":"X-Ray","v":"cheatmaster","r":"special","s":"C7 S4","c":2100,"img":""},{"id":96,"n":"Loot Hacker X-Ray","p":"X-Ray","v":"hacker","r":"special","s":"C7 S4","c":2100,"img":""},{"id":201,"n":"Bounty Hunter X-Ray","p":"X-Ray","v":"reaper","r":"special","s":"C7 S4","c":2100,"img":""},{"id":237,"n":"Trick or Treat X-Ray","p":"X-Ray","v":"tricktreat","r":"special","s":"C7 S4","c":2100,"img":""},{"id":97,"n":"Onigiri","p":"Onigiri","v":"base","r":"rare","s":"C7 S4","c":1250,"img":""},{"id":100,"n":"Gold Onigiri","p":"Onigiri","v":"gold","r":"special","s":"C7 S4","c":1500,"img":""},{"id":98,"n":"Cheatmaster Onigiri","p":"Onigiri","v":"cheatmaster","r":"special","s":"C7 S4","c":1500,"img":""},{"id":101,"n":"Loot Hacker Onigiri","p":"Onigiri","v":"hacker","r":"special","s":"C7 S4","c":1500,"img":""},{"id":202,"n":"Bounty Hunter Onigiri","p":"Onigiri","v":"reaper","r":"special","s":"C7 S4","c":1500,"img":""},{"id":255,"n":"Trick or Treat Onigiri","p":"Onigiri","v":"tricktreat","r":"special","s":"C7 S4","c":1500,"img":""},{"id":120,"n":"Blinky","p":"Blinky","v":"base","r":"legendary","s":"C7 S4","c":1750,"img":""},{"id":122,"n":"Gold Blinky","p":"Blinky","v":"gold","r":"special","s":"C7 S4","c":2100,"img":""},{"id":121,"n":"Cheat Master Blinky","p":"Blinky","v":"cheatmaster","r":"special","s":"C7 S4","c":2100,"img":""},{"id":123,"n":"Loot Hacker Blinky","p":"Blinky","v":"hacker","r":"special","s":"C7 S4","c":2100,"img":""},{"id":124,"n":"Bounty Hunter Blinky","p":"Blinky","v":"reaper","r":"special","s":"C7 S4","c":2100,"img":""},{"id":232,"n":"Trick or Treat Blinky","p":"Blinky","v":"tricktreat","r":"special","s":"C7 S4","c":2100,"img":""},{"id":127,"n":"Birthday","p":"Birthday","v":"base","r":"rare","s":"C7 S4","c":1250,"img":""},{"id":
+131,"n":"Gold Birthday","p":"Birthday","v":"gold","r":"special","s":"C7 S4","c":1500,"img":""},{"id":132,"n":"Cheat Master Birthday","p":"Birthday","v":"cheatmaster","r":"special","s":"C7 S4","c":1500,"img":""},{"id":133,"n":"Loot Hacker Birthday","p":"Birthday","v":"hacker","r":"special","s":"C7 S4","c":1500,"img":""},{"id":134,"n":"Bounty Hunter Birthday","p":"Birthday","v":"reaper","r":"special","s":"C7 S4","c":1500,"img":""},{"id":234,"n":"Trick or Treat Birthday","p":"Birthday","v":"tricktreat","r":"special","s":"C7 S4","c":1500,"img":""},{"id":213,"n":"Morgana","p":"Morgana","v":"base","r":"epic","s":"C7 S4","c":1500,"img":""},{"id":215,"n":"Gold Morgana","p":"Morgana","v":"gold","r":"special","s":"C7 S4","c":1800,"img":""},{"id":214,"n":"Cheat Master Morgana","p":"Morgana","v":"cheatmaster","r":"special","s":"C7 S4","c":1800,"img":""},{"id":216,"n":"Loot Hacker Morgana","p":"Morgana","v":"hacker","r":"special","s":"C7 S4","c":1800,"img":""},{"id":217,"n":"Bounty Hunter Morgana","p":"Morgana","v":"reaper","r":"special","s":"C7 S4","c":1800,"img":""},{"id":248,"n":"Trick or Treat Morgana","p":"Morgana","v":"tricktreat","r":"special","s":"C7 S4","c":1800,"img":""},{"id":135,"n":"Crash Bandicoot","p":"Crash Bandicoot","v":"base","r":"legendary","s":"C7 S4","c":1750,"img":""},{"id":137,"n":"Gold Crash Bandicoot","p":"Crash Bandicoot","v":"gold","r":"special","s":"C7 S4","c":2100,"img":""},{"id":136,"n":"Cheat Master Crash Bandicoot","p":"Crash Bandicoot","v":"cheatmaster","r":"special","s":"C7 S4","c":2100,"img":""},{"id":143,"n":"Loot Hacker Crash Bandicoot","p":"Crash Bandicoot","v":"hacker","r":"special","s":"C7 S4","c":2100,"img":""},{"id":144,"n":"Bounty Hunter Crash Bandicoot","p":"Crash Bandicoot","v":"reaper","r":"special","s":"C7 S4","c":2100,"img":""},{"id":235,"n":"Trick or Treat Crash Bandicoot","p":"Crash Bandicoot","v":"tricktreat","r":"special","s":"C7 S4","c":2100,"img":""},{"id":147,"n":"Pond","p":"Pond","v":"base","r":"epic","s":"C7 S4","c":1500,"
+img":""},{"id":198,"n":"Gold Pond","p":"Pond","v":"gold","r":"special","s":"C7 S4","c":1800,"img":""},{"id":197,"n":"Cheat Master Pond","p":"Pond","v":"cheatmaster","r":"special","s":"C7 S4","c":1800,"img":""},{"id":199,"n":"Loot Hacker Pond","p":"Pond","v":"hacker","r":"special","s":"C7 S4","c":1800,"img":""},{"id":200,"n":"Bounty Hunter Pond","p":"Pond","v":"reaper","r":"special","s":"C7 S4","c":1800,"img":""},{"id":236,"n":"Trick or Treat Pond","p":"Pond","v":"tricktreat","r":"special","s":"C7 S4","c":1800,"img":""},{"id":219,"n":"Spooky Dash","p":"Spooky Dash","v":"base","r":"mythic","s":"C7 S4","c":2000,"img":""},{"id":221,"n":"Gold Spooky Dash","p":"Spooky Dash","v":"gold","r":"special","s":"C7 S4","c":2400,"img":""},{"id":220,"n":"Cheat Master Spooky Dash","p":"Spooky Dash","v":"cheatmaster","r":"special","s":"C7 S4","c":2400,"img":""},{"id":279,"n":"Quack Spooky Dash","p":"Spooky Dash","v":"quack","r":"special","s":"C7 S4","c":2400,"img":""},{"id":222,"n":"Loot Hacker Spooky Dash","p":"Spooky Dash","v":"hacker","r":"special","s":"C7 S4","c":2400,"img":""},{"id":223,"n":"Bounty Hunter Spooky Dash","p":"Spooky Dash","v":"reaper","r":"special","s":"C7 S4","c":2400,"img":""},{"id":224,"n":"Trick or Treat Spooky Dash","p":"Spooky Dash","v":"tricktreat","r":"special","s":"C7 S4","c":2400,"img":""},{"id":256,"n":"Dumpster Dive","p":"Dumpster Dive","v":"base","r":"epic","s":"C7 S4","c":1500,"img":""},{"id":258,"n":"Gold Dumpster Dive","p":"Dumpster Dive","v":"gold","r":"special","s":"C7 S4","c":1800,"img":""},{"id":257,"n":"Cheat Master Dumpster Dive","p":"Dumpster Dive","v":"cheatmaster","r":"special","s":"C7 S4","c":1800,"img":""},{"id":259,"n":"Loot Hacker Dumpster Dive","p":"Dumpster Dive","v":"hacker","r":"special","s":"C7 S4","c":1800,"img":""},{"id":260,"n":"Bounty Hunter Dumpster Dive","p":"Dumpster Dive","v":"reaper","r":"special","s":"C7 S4","c":1800,"img":""},{"id":261,"n":"Trick or Treat Dumpster Dive","p":"Dumpster Dive","v":"tricktreat","r":"special","s
+":"C7 S4","c":1800,"img":""},{"id":249,"n":"The Deer","p":"The Deer","v":"base","r":"legendary","s":"C7 S4","c":1750,"img":""},{"id":251,"n":"Gold The Deer","p":"The Deer","v":"gold","r":"special","s":"C7 S4","c":2100,"img":""},{"id":250,"n":"Cheatmaster The Deer","p":"The Deer","v":"cheatmaster","r":"special","s":"C7 S4","c":2100,"img":""},{"id":252,"n":"Loot Hacker The Deer","p":"The Deer","v":"hacker","r":"special","s":"C7 S4","c":2100,"img":""},{"id":253,"n":"Bounty Hunter The Deer","p":"The Deer","v":"reaper","r":"special","s":"C7 S4","c":2100,"img":""},{"id":254,"n":"Trick or Treat The Deer","p":"The Deer","v":"tricktreat","r":"special","s":"C7 S4","c":2100,"img":""},{"id":226,"n":"Vampire","p":"Vampire","v":"base","r":"legendary","s":"C7 S4","c":1750,"img":""},{"id":228,"n":"Gold Vampire","p":"Vampire","v":"gold","r":"special","s":"C7 S4","c":2100,"img":""},{"id":227,"n":"Cheatmaster Vampire","p":"Vampire","v":"cheatmaster","r":"special","s":"C7 S4","c":2100,"img":""},{"id":229,"n":"Loot Hacker Vampire","p":"Vampire","v":"hacker","r":"special","s":"C7 S4","c":2100,"img":""},{"id":230,"n":"Bounty Hunter Vampire","p":"Vampire","v":"reaper","r":"special","s":"C7 S4","c":2100,"img":""},{"id":231,"n":"Trick or Treat Vampire","p":"Vampire","v":"tricktreat","r":"special","s":"C7 S4","c":2100,"img":""},{"id":267,"n":"Honey","p":"Honey","v":"base","r":"epic","s":"C7 S4","c":0,"img":""},{"id":269,"n":"Gold Honey","p":"Honey","v":"gold","r":"special","s":"C7 S4","c":0,"img":""},{"id":268,"n":"Cheatmaster Honey","p":"Honey","v":"cheatmaster","r":"special","s":"C7 S4","c":0,"img":""},{"id":270,"n":"Loot Hacker Honey","p":"Honey","v":"hacker","r":"special","s":"C7 S4","c":0,"img":""},{"id":271,"n":"Bounty Hunter Honey","p":"Honey","v":"reaper","r":"special","s":"C7 S4","c":0,"img":""},{"id":272,"n":"Trick or Treat Honey","p":"Honey","v":"tricktreat","r":"special","s":"C7 S4","c":0,"img":""},{"id":273,"n":"One Wish Willow","p":"One Wish Willow","v":"base","r":"mythic","s":"C
+7 S4","c":2000,"img":""},{"id":275,"n":"Gold One Wish Willow","p":"One Wish Willow","v":"gold","r":"special","s":"C7 S4","c":2400,"img":""},{"id":274,"n":"Cheatmaster One Wish Willow","p":"One Wish Willow","v":"cheatmaster","r":"special","s":"C7 S4","c":2400,"img":""},{"id":276,"n":"Loot Hacker One Wish Willow","p":"One Wish Willow","v":"hacker","r":"special","s":"C7 S4","c":2400,"img":""},{"id":277,"n":"Bounty Hunter One Wish Willow","p":"One Wish Willow","v":"reaper","r":"special","s":"C7 S4","c":2400,"img":""},{"id":278,"n":"Trick or Treat One Wish Willow","p":"One Wish Willow","v":"tricktreat","r":"special","s":"C7 S4","c":2400,"img":""},{"id":280,"n":"Halfpeel'd","p":"Halfpeel&apos;d","v":"base","r":"rare","s":"C7 MS","c":1250,"img":""},{"id":315,"n":"Gold Halfpeel'd","p":"Halfpeel&apos;d","v":"gold","r":"special","s":"C7 MS","c":1500,"img":""},{"id":281,"n":"Fortune Halfpeel'd","p":"Halfpeel&apos;d","v":"jeweled","r":"special","s":"C7 MS","c":1500,"img":""},{"id":282,"n":"Cursed Halfpeel'd","p":"Halfpeel&apos;d","v":"cursed","r":"special","s":"C7 MS","c":1500,"img":""},{"id":283,"n":"Re-Pete","p":"Re-Pete","v":"base","r":"rare","s":"C7 MS","c":1250,"img":""},{"id":316,"n":"Gold Re-Pete","p":"Re-Pete","v":"gold","r":"special","s":"C7 MS","c":1500,"img":""},{"id":285,"n":"Fortune Re-Pete","p":"Re-Pete","v":"jeweled","r":"special","s":"C7 MS","c":1500,"img":""},{"id":284,"n":"Cursed Re-Pete","p":"Re-Pete","v":"cursed","r":"special","s":"C7 MS","c":1500,"img":""},{"id":286,"n":"Barry O'Fish","p":"Barry O&apos;Fish","v":"base","r":"rare","s":"C7 MS","c":1250,"img":""},{"id":317,"n":"Gold Barry O'Fish","p":"Barry O&apos;Fish","v":"gold","r":"special","s":"C7 MS","c":1500,"img":""},{"id":288,"n":"Fortune Barry O'Fish","p":"Barry O&apos;Fish","v":"jeweled","r":"special","s":"C7 MS","c":1500,"img":""},{"id":287,"n":"Cursed Barry O'Fish","p":"Barry O&apos;Fish","v":"cursed","r":"special","s":"C7 MS","c":1500,"img":""},{"id":295,"n":"Wayfinder","p":"Wayfinder","v":"base",
+"r":"rare","s":"C7 MS","c":1250,"img":""},{"id":320,"n":"Gold Wayfinder","p":"Wayfinder","v":"gold","r":"special","s":"C7 MS","c":1500,"img":""},{"id":297,"n":"Fortune Wayfinder","p":"Wayfinder","v":"jeweled","r":"special","s":"C7 MS","c":1500,"img":""},{"id":296,"n":"Cursed Wayfinder","p":"Wayfinder","v":"cursed","r":"special","s":"C7 MS","c":1500,"img":""},{"id":289,"n":"Chester","p":"Chester","v":"base","r":"epic","s":"C7 MS","c":1500,"img":""},{"id":318,"n":"Gold Chester","p":"Chester","v":"gold","r":"special","s":"C7 MS","c":1800,"img":""},{"id":291,"n":"Fortune Chester","p":"Chester","v":"jeweled","r":"special","s":"C7 MS","c":1800,"img":""},{"id":290,"n":"Cursed Chester","p":"Chester","v":"cursed","r":"special","s":"C7 MS","c":1800,"img":""},{"id":298,"n":"Kelper","p":"Kelper","v":"base","r":"epic","s":"C7 MS","c":1500,"img":""},{"id":325,"n":"Gold Kelper","p":"Kelper","v":"gold","r":"special","s":"C7 MS","c":1800,"img":""},{"id":299,"n":"Fortune Kelper","p":"Kelper","v":"jeweled","r":"special","s":"C7 MS","c":1800,"img":""},{"id":300,"n":"Cursed Kelper","p":"Kelper","v":"cursed","r":"special","s":"C7 MS","c":1800,"img":""},{"id":292,"n":"Exmarks","p":"Exmarks","v":"base","r":"epic","s":"C7 MS","c":1500,"img":""},{"id":319,"n":"Gold Exmarks","p":"Exmarks","v":"gold","r":"special","s":"C7 MS","c":1800,"img":""},{"id":293,"n":"Fortune Exmarks","p":"Exmarks","v":"jeweled","r":"special","s":"C7 MS","c":1800,"img":""},{"id":294,"n":"Cursed Exmarks","p":"Exmarks","v":"cursed","r":"special","s":"C7 MS","c":1800,"img":""},{"id":302,"n":"Lil' Squibbly","p":"Lil&apos; Squibbly","v":"base","r":"epic","s":"C7 MS","c":1500,"img":""},{"id":337,"n":"Gold Lil' Squibbly","p":"Lil&apos; Squibbly","v":"gold","r":"special","s":"C7 MS","c":1800,"img":""},{"id":304,"n":"Fortune Lil' Squibbly","p":"Lil&apos; Squibbly","v":"jeweled","r":"special","s":"C7 MS","c":1800,"img":""},{"id":303,"n":"Cursed Lil' Squibbly","p":"Lil&apos; Squibbly","v":"cursed","r":"special","s":"C7 MS","c":180
+0,"img":""},{"id":314,"n":"Transponder Snail","p":"Transponder Snail","v":"base","r":"legendary","s":"C7 MS","c":1750,"img":""},{"id":305,"n":"Lil' Flacko","p":"Lil&apos; Flacko","v":"base","r":"legendary","s":"C7 MS","c":1750,"img":""},{"id":330,"n":"Gold Lil' Flacko","p":"Lil&apos; Flacko","v":"gold","r":"special","s":"C7 MS","c":2100,"img":""},{"id":306,"n":"Fortune Lil' Flacko","p":"Lil&apos; Flacko","v":"jeweled","r":"special","s":"C7 MS","c":2100,"img":""},{"id":307,"n":"Cursed Lil' Flacko","p":"Lil&apos; Flacko","v":"cursed","r":"special","s":"C7 MS","c":2100,"img":""},{"id":308,"n":"Lil' Uzi Vert Jr.","p":"Lil&apos; Uzi Vert Jr.","v":"base","r":"legendary","s":"C7 MS","c":1750,"img":""},{"id":331,"n":"Gold Lil' Uzi Vert Jr.","p":"Lil&apos; Uzi Vert Jr.","v":"gold","r":"special","s":"C7 MS","c":2100,"img":""},{"id":310,"n":"Fortune Lil' Uzi Vert Jr.","p":"Lil&apos; Uzi Vert Jr.","v":"jeweled","r":"special","s":"C7 MS","c":2100,"img":""},{"id":309,"n":"Cursed Lil' Uzi Vert Jr.","p":"Lil&apos; Uzi Vert Jr.","v":"cursed","r":"special","s":"C7 MS","c":2100,"img":""},{"id":311,"n":"Plundarrgh","p":"Plundarrgh","v":"base","r":"mythic","s":"C7 MS","c":2000,"img":""},{"id":336,"n":"Gold Plundarrgh","p":"Plundarrgh","v":"gold","r":"special","s":"C7 MS","c":2500,"img":""},{"id":313,"n":"Fortune Plundarrgh","p":"Plundarrgh","v":"jeweled","r":"special","s":"C7 MS","c":2500,"img":""},{"id":312,"n":"Cursed Plundarrgh","p":"Plundarrgh","v":"cursed","r":"special","s":"C7 MS","c":2500,"img":""},{"id":301,"n":"Sweet Dreams","p":"Sweet Dreams","v":"base","r":"mythic","s":"C7 MS","c":2000,"img":""},{"id":321,"n":"Squiplash","p":"Squiplash","v":"base","r":"epic","s":"C7 MS","c":1500,"img":""},{"id":322,"n":"Gold Squiplash","p":"Squiplash","v":"gold","r":"special","s":"C7 MS","c":1800,"img":""},{"id":323,"n":"Fortune Squiplash","p":"Squiplash","v":"jeweled","r":"special","s":"C7 MS","c":1800,"img":""},{"id":324,"n":"Cursed Squiplash","p":"Squiplash","v":"cursed","r":"special","s":"
+C7 MS","c":1800,"img":""},{"id":326,"n":"Sir Oscar the Second","p":"Sir Oscar the Second","v":"base","r":"legendary","s":"C7 MS","c":1750,"img":""},{"id":327,"n":"Gold Sir Oscar the Second","p":"Sir Oscar the Second","v":"gold","r":"special","s":"C7 MS","c":2100,"img":""},{"id":328,"n":"Fortune Sir Oscar the Second","p":"Sir Oscar the Second","v":"jeweled","r":"special","s":"C7 MS","c":2100,"img":""},{"id":329,"n":"Cursed Sir Oscar the Second","p":"Sir Oscar the Second","v":"cursed","r":"special","s":"C7 MS","c":2100,"img":""},{"id":332,"n":"Mini Miku","p":"Mini Miku","v":"base","r":"mythic","s":"C7 MS","c":2000,"img":""},{"id":333,"n":"Gold Mini Miku","p":"Mini Miku","v":"gold","r":"special","s":"C7 MS","c":2500,"img":""},{"id":335,"n":"Fortune Mini Miku","p":"Mini Miku","v":"jeweled","r":"special","s":"C7 MS","c":2500,"img":""},{"id":334,"n":"Cursed Mini Miku","p":"Mini Miku","v":"cursed","r":"special","s":"C7 MS","c":2500,"img":""},{"id":338,"n":"Zee","p":"Zee","v":"base","r":"mythic","s":"C7 MS","c":2000,"img":""},{"id":345,"n":"Nox","p":"Nox","v":"base","r":"legendary","s":"∞ S1","c":100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Nox_L.webp"},{"id":367,"n":"Frozen Nox","p":"Nox","v":"frozen","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Nox_Frozen_L.webp"},{"id":358,"n":"Nox (Out of Time)","p":"Nox","v":"specialevent","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Nox_Special_L.webp"},{"id":346,"n":"Infinite Nox","p":"Nox","v":"i","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Nox_Infinite_L.webp"},{"id":348,"n":"Specks","p":"Specks","v":"base","r":"rare","s":"∞ S1","c":1250,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Owl_L.webp"},{"id":370,"n":"Frozen Specks","p":"Specks","v":"frozen","r":"special","s":"∞ S1","c":1500,"img":"
+https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Owl_Frozen_L.webp"},{"id":349,"n":"Infinite Specks","p":"Specks","v":"i","r":"special","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Owl_Infinite_L.webp"},{"id":343,"n":"Stitchup","p":"Stitchup","v":"base","r":"rare","s":"∞ S1","c":1250,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Dr_L.webp"},{"id":361,"n":"Frozen Stitchup","p":"Stitchup","v":"frozen","r":"special","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Dr_Frozen_L.webp"},{"id":344,"n":"Infinite Stitchup","p":"Stitchup","v":"i","r":"special","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Dr_Infinite_L.webp"},{"id":350,"n":"Fixem","p":"Fixem","v":"base","r":"rare","s":"∞ S1","c":1250,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Motorhead_L.webp"},{"id":368,"n":"Frozen Fixem","p":"Fixem","v":"frozen","r":"special","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Motorhead_Frozen_L.webp"},{"id":351,"n":"Infinite Fixem","p":"Fixem","v":"i","r":"special","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Motorhead_Infinite_L.webp"},{"id":352,"n":"Burdie","p":"Burdie","v":"base","r":"epic","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Burdee_L.webp"},{"id":382,"n":"Frozen Burdie","p":"Burdie","v":"frozen","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Burdee_Frozen_L.webp"},{"id":353,"n":"Infinite Burdie","p":"Burdie","v":"i","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Burdee_Infinite_L.webp"},{"id":342,"n":"Maddival","p":"Maddival","v":"base","r":"epic","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/s
+prites/icons/T_Icon_BR_Creature_Sprite_Knight_L.webp"},{"id":371,"n":"Frozen Maddival","p":"Maddival","v":"frozen","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Knight_Frozen_L.webp"},{"id":356,"n":"Infinite Maddival","p":"Maddival","v":"i","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Knight_Infinite_L.webp"},{"id":359,"n":"Durrry","p":"Durrry","v":"base","r":"epic","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Durr_L.webp"},{"id":377,"n":"Frozen Durrry","p":"Durrry","v":"frozen","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Durr_Frozen_L.webp"},{"id":360,"n":"Infinite Durrry","p":"Durrry","v":"i","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Durr_Infinite_L.webp"},{"id":357,"n":"Cammo","p":"Cammo","v":"base","r":"legendary","s":"∞ S1","c":1750,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Commando_L.webp"},{"id":380,"n":"Frozen Cammo","p":"Cammo","v":"frozen","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Commando_Frozen_L.webp"},{"id":347,"n":"Infinite Cammo","p":"Cammo","v":"i","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Commando_Infinite_L.webp"},{"id":340,"n":"Dirk","p":"Dirk","v":"base","r":"legendary","s":"∞ S1","c":1750,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Assassin_L.webp"},{"id":369,"n":"Frozen Dirk","p":"Dirk","v":"frozen","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Assassin_Frozen_L.webp"},{"id":341,"n":"Infinite Dirk","p":"Dirk","v":"i","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_B
+R_Creature_Sprite_Assassin_Infinite_L.webp"},{"id":354,"n":"Fin","p":"Fin","v":"base","r":"mythic","s":"∞ S1","c":2000,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Infinity_L.webp"},{"id":372,"n":"Frozen Fin","p":"Fin","v":"frozen","r":"special","s":"∞ S1","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Infinity_Frozen_L.webp"},{"id":355,"n":"Infinite Fin","p":"Fin","v":"i","r":"special","s":"∞ S1","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Infinity_Infinite_L.webp"},{"id":362,"n":"Pepp","p":"Pepp","v":"base","r":"rare","s":"∞ S1","c":1250,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Habanero_L.webp"},{"id":375,"n":"Frozen Pepp","p":"Pepp","v":"frozen","r":"special","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Habanero_Frozen_L.webp"},{"id":363,"n":"Infinite Pepp","p":"Pepp","v":"i","r":"special","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Habanero_Infinite_L.webp"},{"id":373,"n":"Chiri","p":"Chiri","v":"base","r":"epic","s":"∞ S1","c":1500,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Cheer_L.webp"},{"id":381,"n":"Frozen Chiri","p":"Chiri","v":"frozen","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Cheer_Frozen_L.webp"},{"id":374,"n":"Infinite Chiri","p":"Chiri","v":"i","r":"special","s":"∞ S1","c":1800,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Cheer_Infinite_L.webp"},{"id":378,"n":"Snowbud","p":"Snowbud","v":"base","r":"legendary","s":"∞ S1","c":1750,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Snowman_L.webp"},{"id":366,"n":"Frozen Snowbud","p":"Snowbud","v":"frozen","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Snowman_Frozen_L.webp"},{"i
+d":379,"n":"Infinite Snowbud","p":"Snowbud","v":"i","r":"special","s":"∞ S1","c":2100,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Snowman_Infinite_L.webp"},{"id":364,"n":"Glitch","p":"Glitch","v":"base","r":"mythic","s":"∞ S1","c":2000,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Glitch_L.webp"},{"id":376,"n":"Frozen Glitch","p":"Glitch","v":"frozen","r":"special","s":"∞ S1","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Glitch_Frozen_L.webp"},{"id":365,"n":"Infinite Glitch","p":"Glitch","v":"i","r":"special","s":"∞ S1","c":2400,"img":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Glitch_Infinite_L.webp"}];
+const STORE_KEY = "fortnite-sprite-checklist-v1";
+const RAR_LABEL = {special:"Special",rare:"Rare",epic:"Epic",legendary:"Legendary",mythic:"Mythic"};
+const VAR_LABEL = {base:"Base",gold:"Gold",quack:"Quack",candy:"Candy",galaxy:"Galaxy",gem:"Gem",holofoil:"Holofoil",cube:"Cube",cheatmaster:"Cheat Master",hacker:"Hacker",reaper:"Reaper",tricktreat:"Trick or Treat",jeweled:"Jeweled",cursed:"Cursed",frozen:"Frozen",i:"Infinite",specialevent:"Special Event"};
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){ state = {}; }
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
-/* ---------- Data: item families & 4-tier merge chains ---------- */
-const FAMILIES = {
-  wood:  { icon:"🪵", base:10, income:2,  tiers:["Wood","Plank","Timber","Beam"],
-           colors:["#8d5a2b","#b07a45","#cf9860","#6e4218"] },
-  stone: { icon:"🪨", base:16, income:4,  tiers:["Stone","Brick","Block","Boulder"],
-           colors:["#9aa0a6","#c06a4e","#7d838a","#4f545a"] },
-  berry: { icon:"🍓", base:24, income:7,  tiers:["Berry","Berry Bowl","Berry Pie","Feast"],
-           colors:["#e05578","#f4a7c0","#d98324","#a83a1a"] },
-  fish:  { icon:"🐟", base:34, income:11, tiers:["Fish","Fillet","Dish","Banquet"],
-           colors:["#5dade2","#93cdf0","#f7dc6f","#e8965a"] },
-};
-const FAM_ORDER = ["wood","stone","berry","fish"];
-const MAX_TIER  = 4;     // highest mergeable tier
-const CAPACITY  = 100;   // inventory holds 100 items total
+const filters = { q:"", parent:"all", variant:"all", rarity:"all", view:"all", sort:"site" };
 
-/* ---------- World layout ---------- */
-const W = 960, H = 600;
-const PADS = [
-  { family:"wood",  x:150, y:140 },
-  { family:"stone", x:810, y:140 },
-  { family:"berry", x:150, y:460 },
-  { family:"fish",  x:810, y:460 },
-];
-const TREES = [
-  {x:330,y:225,r:26},{x:630,y:225,r:26},{x:330,y:385,r:26},
-  {x:630,y:385,r:26},{x:480,y:115,r:24},{x:480,y:490,r:24},
-];
-const FLOWERS = [];
-for (let i=0;i<70;i++) FLOWERS.push({ x:20+Math.random()*(W-40), y:20+Math.random()*(H-40),
-  c:["#ffd166","#ff8fa3","#ffffff","#c39bff"][i%4], s:2+Math.random()*2 });
+const grid = document.getElementById("grid");
+const emptyEl = document.getElementById("empty");
 
-/* ---------- Canvas ---------- */
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+function fmtCost(n){ return n ? n.toLocaleString("en-US") : ""; }
 
-/* ---------- Game state ---------- */
-let gold, inv, bought, coins, floaters, currentPad;
-let incomeAcc = 0, coinTimer = 0;
-const player = { x:W/2, y:H/2, r:14, speed:230, dir:0, bob:0 };
-const keys = {};
-const pointerTarget = { x:0, y:0, active:false };
-const isTouch = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
-let pendingPad = null;
-
-function resetGame(){
-  gold = 60;
-  inv = {};          // key "family:tier" -> count
-  bought = {};       // tier-1 purchases per family (drives price scaling)
-  coins = [];
-  floaters = [];
-  currentPad = null;
-  incomeAcc = 0; coinTimer = 0;
-  player.x = W/2; player.y = H/2;
-  for (let i=0;i<4;i++) spawnCoin(true);
-  renderInv(); updateHud();
-  toast("🏁 New game! Grab coins, then buy from the pads.", "good");
-}
-
-/* ---------- Economy ---------- */
-const padPrice = f => Math.round(FAMILIES[f].base * Math.pow(1.13, bought[f]||0));
-const totalCount = () => Object.values(inv).reduce((a,b)=>a+b,0);
-function incomePerSec(){
-  let s = 0;
-  for (const k in inv){
-    const [f,t] = k.split(":");
-    s += FAMILIES[f].income * Math.pow(+t, 1.5) * inv[k];
-  }
-  return s;
-}
-function addItem(f, t, n){ inv[f+":"+t] = (inv[f+":"+t]||0) + n; }
-
-/* ---------- Auto merge: 3 of the same item -> 1 of next tier ---------- */
-function autoMerge(){
-  let changed = true;
-  while (changed){
-    changed = false;
-    outer:
-    for (const f of FAM_ORDER){
-      for (let t=1; t<MAX_TIER; t++){
-        const k = f+":"+t;
-        if ((inv[k]||0) >= 3){
-          inv[k] -= 3;
-          if (inv[k] <= 0) delete inv[k];
-          inv[f+":"+(t+1)] = (inv[f+":"+(t+1)]||0) + 1;
-          const from = FAMILIES[f].tiers[t-1], to = FAMILIES[f].tiers[t];
-          toast(`✨ 3 × ${from} merged → ${to}!`, "good");
-          floaters.push({ x:player.x, y:player.y-34, text:"+1 "+to, life:1.5, color:"#ffd166" });
-          sfx("merge");
-          changed = true;
-          break outer;           // restart scan so chains merge too
-        }
-      }
-    }
-  }
-}
-
-/* ---------- Buying ---------- */
-function buy(pad){
-  if (totalCount() >= CAPACITY){
-    toast("🎒 Inventory full (100/100)! Merge items to free space.", "bad");
-    flashInv(); sfx("error"); return;
-  }
-  const price = padPrice(pad.family);
-  if (gold < price){
-    toast(`💸 Need ${price}g for ${FAMILIES[pad.family].tiers[0]} — you have ${Math.floor(gold)}g.`, "bad");
-    sfx("error"); return;
-  }
-  gold -= price;
-  bought[pad.family] = (bought[pad.family]||0) + 1;
-  addItem(pad.family, 1, 1);
-  sfx("buy");
-  floaters.push({ x:pad.x, y:pad.y-46, text:"-"+price+"g", life:1, color:"#ff8a8a" });
-  autoMerge();
-  renderInv(); updateHud();
-}
-
-/* ---------- Coins ---------- */
-function spawnCoin(anywhere){
-  let x, y, ok = false;
-  for (let tries=0; tries<25 && !ok; tries++){
-    x = 40 + Math.random()*(W-80); y = 40 + Math.random()*(H-80);
-    ok = !TREES.some(t=>Math.hypot(x-t.x,y-t.y) < t.r+24);
-  }
-  coins.push({ x, y, value: 3 + Math.floor(Math.random()*6), phase: Math.random()*6 });
-}
-
-/* ---------- Audio (tiny WebAudio blips) ---------- */
-let actx = null, muted = false;
-function beep(f, d=0.12, type="sine", vol=0.12, delay=0){
-  if (muted) return;
-  try{
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(vol, actx.currentTime+delay);
-    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+delay+d);
-    o.connect(g); g.connect(actx.destination);
-    o.start(actx.currentTime+delay); o.stop(actx.currentTime+delay+d+0.03);
-  }catch(e){}
-}
-function sfx(kind){
-  if (kind==="buy"){ beep(520,.09,"triangle",.14); beep(760,.10,"triangle",.10,.06); }
-  else if (kind==="coin"){ beep(880,.07,"square",.07); beep(1320,.09,"square",.05,.05); }
-  else if (kind==="merge"){ [523,659,784].forEach((f,i)=>beep(f,.14,"sine",.12,i*.07)); }
-  else if (kind==="error"){ beep(160,.18,"sawtooth",.09); }
-}
-
-/* ---------- Input ---------- */
-addEventListener("keydown", e=>{
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
-  keys[e.code] = true;
-  if (e.code === "KeyE" && currentPad) buy(currentPad);
-});
-addEventListener("keyup", e=>{ keys[e.code] = false; });
-
-canvas.addEventListener("pointerdown", e=>{
-  unlockAudio();
-  e.preventDefault();
-  const r = canvas.getBoundingClientRect();
-  const x = (e.clientX-r.left) * (canvas.width/r.width);
-  const y = (e.clientY-r.top)  * (canvas.height/r.height);
-  let best=null, bd=1e9;
-  for (const p of PADS){ const d=Math.hypot(x-p.x,y-p.y); if(d<bd){bd=d;best=p;} }
-  if (best && bd < 78){
-    // tapped a pad: buy now if standing on it, otherwise walk over and auto-buy on arrival
-    if (Math.hypot(player.x-best.x, player.y-best.y) < 82){ buy(best); pendingPad = null; }
-    else { pendingPad = best; pointerTarget.x = best.x; pointerTarget.y = best.y; pointerTarget.active = true; }
-    return;
-  }
-  pendingPad = null;
-  pointerTarget.x = x; pointerTarget.y = y; pointerTarget.active = true;
-});
-canvas.addEventListener("pointermove", e=>{
-  if (!pointerTarget.active) return;
-  const r = canvas.getBoundingClientRect();
-  pointerTarget.x = (e.clientX-r.left) * (canvas.width/r.width);
-  pointerTarget.y = (e.clientY-r.top)  * (canvas.height/r.height);
-});
-addEventListener("pointerup", ()=>{ pointerTarget.active = false; });
-function unlockAudio(){ if (actx && actx.state==="suspended") actx.resume(); }
-addEventListener("keydown", unlockAudio);
-
-/* ---------- Update ---------- */
-function update(dt){
-  // movement from keys
-  let dx=0, dy=0;
-  if (keys.KeyW||keys.ArrowUp)    dy-=1;
-  if (keys.KeyS||keys.ArrowDown)  dy+=1;
-  if (keys.KeyA||keys.ArrowLeft) dx-=1;
-  if (keys.KeyD||keys.ArrowRight) dx+=1;
-
-  if (dx||dy){
-    pointerTarget.active = false; pendingPad = null;
-    const len = Math.hypot(dx,dy); dx/=len; dy/=len;
-  } else if (pointerTarget.active){
-    const tx=pointerTarget.x-player.x, ty=pointerTarget.y-player.y;
-    const d=Math.hypot(tx,ty);
-    if (d > 8){ dx=tx/d; dy=ty/d; } else pointerTarget.active=false;
-  }
-
-  player.x += dx*player.speed*dt;
-  player.y += dy*player.speed*dt;
-  if (dx||dy){ player.dir = Math.atan2(dy,dx); player.bob += dt*10; }
-
-  // world bounds
-  player.x = Math.max(26, Math.min(W-26, player.x));
-  player.y = Math.max(26, Math.min(H-26, player.y));
-
-  // tree collisions (push out of circle)
-  for (const t of TREES){
-    const d = Math.hypot(player.x-t.x, player.y-t.y), min = t.r + player.r - 6;
-    if (d < min && d > 0){
-      const push = (min-d);
-      player.x += (player.x-t.x)/d*push;
-      player.y += (player.y-t.y)/d*push;
-    }
-  }
-
-  // nearest pad
-  currentPad = null;
-  for (const p of PADS){
-    if (Math.hypot(player.x-p.x, player.y-p.y) < 60){ currentPad = p; break; }
-  }
-  // touch: arrived at a tapped pad -> buy automatically
-  if (pendingPad && currentPad === pendingPad){ buy(pendingPad); pendingPad = null; pointerTarget.active = false; }
-  // touch BUY button: visibility + live label
-  const tb = document.getElementById("touchBuy");
-  if (isTouch && currentPad){
-    tb.style.display = "block";
-    tb.textContent = "🛒 Buy " + FAMILIES[currentPad.family].tiers[0] + " · " + padPrice(currentPad.family) + "g";
-  } else {
-    tb.style.display = "none";
-  }
-
-  // coins
-  coinTimer += dt;
-  if (coinTimer > 2.3 && coins.length < 6){ spawnCoin(); coinTimer = 0; }
-  coins = coins.filter(c=>{
-    if (Math.hypot(player.x-c.x, player.y-c.y) < 26){
-      gold += c.value;
-      sfx("coin");
-      floaters.push({ x:c.x, y:c.y-16, text:"+"+c.value+"g", life:1, color:"#7ee787" });
-      updateHud();
-      return false;
-    }
-    return true;
+function filtered(){
+  const q = filters.q.trim().toLowerCase();
+  let list = DATA.filter(it => {
+    if(filters.parent !== "all" && it.p !== filters.parent) return false;
+    if(filters.variant !== "all" && it.v !== filters.variant) return false;
+    if(filters.rarity !== "all" && it.r !== filters.rarity) return false;
+    const s = state[it.id] || {};
+    if(filters.view === "owned" && !s.o) return false;
+    if(filters.view === "mastered" && !s.m) return false;
+    if(filters.view === "missing" && s.o) return false;
+    if(q && !(it.n.toLowerCase().includes(q) || it.p.toLowerCase().includes(q))) return false;
+return true;
   });
+  if(filters.sort === "az") list = [...list].sort((a,b)=>a.n.localeCompare(b.n));
+  if(filters.sort === "za") list = [...list].sort((a,b)=>b.n.localeCompare(a.n));
+  return list;
+}
 
-  // passive income (ticks 4× per second)
-  incomeAcc += dt;
-  if (incomeAcc >= 0.25){
-    gold += incomePerSec() * incomeAcc;
-    incomeAcc = 0;
-    updateHud();
+function render(){
+  const list = filtered();
+  grid.innerHTML = list.map(it => {
+    const s = state[it.id] || {};
+    const cls = ["card", s.o ? "owned" : "", s.m ? "mastered" : ""].filter(Boolean).join(" ");
+    const cost = it.c ? `<span class="chip c-cost">${fmtCost(it.c)} V-B</span>` : "";
+    const img = it.img ? `<img loading="lazy" src="${it.img}" alt="${it.n}" onerror="this.remove()">` : "";
+    return `
+    <div class="${cls}" data-id="${it.id}">
+      <span class="thumb">${img}</span>
+      <span class="meta">
+        <span class="name">${it.n}</span>
+        <span class="chips">
+          <span class="chip r-${it.r}">${RAR_LABEL[it.r]||it.r}</span>
+          <span class="chip c-var">${VAR_LABEL[it.v]||it.v}</span>
+          <span class="chip c-sea">${it.s}</span>
+          ${cost}
+</span>
+        <span class="parent">${it.p}</span>
+      </span>
+      <span class="toggles">
+        <label class="tog"><input type="checkbox" class="cb-o" ${s.o?"checked":""}><span>Owned</span></label>
+        <label class="tog m"><input type="checkbox" class="cb-m" ${s.m?"checked":""}><span>★ Mastered</span></label>
+      </span>
+    </div>`;
+  }).join("");
+  emptyEl.hidden = list.length !== 0;
+
+  const owned = DATA.filter(x => (state[x.id]||{}).o).length;
+  const mastered = DATA.filter(x => (state[x.id]||{}).m).length;
+  document.getElementById("s-owned").textContent = owned;
+  document.getElementById("s-mastered").textContent = mastered;
+  document.getElementById("s-missing").textContent = DATA.length - owned;
+  const pct = DATA.length ? Math.round(owned / DATA.length * 100) : 0;
+  document.getElementById("s-pct").textContent = pct + "%";
+  document.getElementById("bar-fill").style.width = pct + "%";
+}
+
+grid.addEventListener("change", e => {
+  const card = e.target.closest(".card");
+if(!card) return;
+  const id = Number(card.dataset.id);
+  state[id] = state[id] || {};
+  if(e.target.classList.contains("cb-o")){
+    if(e.target.checked) state[id].o = 1; else { delete state[id].o; delete state[id].m; }
+  } else if(e.target.classList.contains("cb-m")){
+    if(e.target.checked){ state[id].m = 1; state[id].o = 1; } else { delete state[id].m; }
   }
+  if(!state[id].o && !state[id].m) delete state[id];
+  save(); render();
+});
 
-  // floaters
-  floaters = floaters.filter(f=>{ f.life -= dt; f.y -= 26*dt; return f.life > 0; });
-}
-
-/* ---------- Draw ---------- */
-function rr(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
-}
-function draw(){
-  // grass checker
-  ctx.fillStyle = "#79b35a"; ctx.fillRect(0,0,W,H);
-  for (let y=0;y<H;y+=48) for (let x=0;x<W;x+=48){
-    if (((x/48)+(y/48))%2===0){ ctx.fillStyle="rgba(0,0,0,.05)"; ctx.fillRect(x,y,48,48); }
-  }
-  for (const f of FLOWERS){ ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,7); ctx.fill(); }
-
-  // shop pads
-  for (const p of PADS){
-    const fam = FAMILIES[p.family];
-    const near = currentPad===p;
-    ctx.save();
-    if (near){ ctx.shadowColor = fam.colors[0]; ctx.shadowBlur = 22; }
-    rr(p.x-58, p.y-38, 116, 76, 14);
-    ctx.fillStyle = fam.colors[0]+"33"; ctx.fill();
-    ctx.lineWidth = near?4:2.5; ctx.strokeStyle = fam.colors[1]; ctx.stroke();
-    ctx.restore();
-    ctx.textAlign="center";
-    ctx.font="28px serif"; ctx.fillText(fam.icon, p.x, p.y-2);
-    ctx.font="700 13px 'Baloo 2', sans-serif"; ctx.fillStyle="#fff";
-    ctx.fillText(fam.tiers[0], p.x, p.y+18);
-    ctx.font="700 12px 'Baloo 2', sans-serif"; ctx.fillStyle= near? "#ffd166":"#e8eef6";
-    ctx.fillText("💰 "+padPrice(p.family)+"g", p.x, p.y+33);
-    if (near){
-      const label = isTouch ? "Tap the BUY button below" : "[E] Buy "+fam.tiers[0]+" · "+padPrice(p.family)+"g";
-      ctx.font="700 13px 'Baloo 2', sans-serif";
-      const tw = ctx.measureText(label).width+20;
-      rr(p.x-tw/2, p.y-78, tw, 26, 10);
-      ctx.fillStyle="rgba(20,26,36,.92)"; ctx.fill();
-      ctx.fillStyle="#ffd166"; ctx.fillText(label, p.x, p.y-60);
-    }
-  }
-
-  // coins
-  for (const c of coins){
-    const bob = Math.sin(performance.now()/300 + c.phase)*3;
-    ctx.fillStyle="#f4b400"; ctx.beginPath(); ctx.arc(c.x, c.y+bob, 10, 0, 7); ctx.fill();
-    ctx.fillStyle="#ffd166"; ctx.beginPath(); ctx.arc(c.x, c.y+bob, 7, 0, 7); ctx.fill();
-    ctx.fillStyle="#a86f00"; ctx.font="800 11px sans-serif"; ctx.textAlign="center";
-    ctx.fillText("$", c.x, c.y+bob+4);
-  }
-
-  // trees
-  for (const t of TREES){
-    ctx.fillStyle="#6b4226"; ctx.fillRect(t.x-4, t.y+6, 8, 14);
-    ctx.fillStyle="#3f8f3a"; ctx.beginPath(); ctx.arc(t.x,t.y,t.r,0,7); ctx.fill();
-    ctx.fillStyle="#57ad4f"; ctx.beginPath(); ctx.arc(t.x-7,t.y-6,t.r*0.55,0,7); ctx.fill();
-  }
-
-  // player
-  const bob = Math.sin(player.bob)*2;
-  ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(player.x, player.y+13, 12, 5, 0, 0, 7); ctx.fill();
-  ctx.fillStyle="#ffcf9f"; ctx.beginPath(); ctx.arc(player.x, player.y-6+bob, 9, 0, 7); ctx.fill(); // head
-  ctx.fillStyle="#4d8dff"; rr(player.x-10, player.y+2+bob, 20, 14, 6); ctx.fill();          // body
-  ctx.fillStyle="#2b3a55";
-  const ex = Math.cos(player.dir)*2.5, ey = Math.sin(player.dir)*2.5;
-  ctx.beginPath(); ctx.arc(player.x-3+ex, player.y-8+bob+ey, 1.6, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.arc(player.x+3+ex, player.y-8+bob+ey, 1.6, 0, 7); ctx.fill();
-
-  // floaters
-  for (const f of floaters){
-    ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
-    ctx.font="800 14px 'Baloo 2', sans-serif"; ctx.textAlign="center";
-    ctx.fillStyle=f.color; ctx.fillText(f.text, f.x, f.y);
-    ctx.globalAlpha = 1;
-  }
-}
-
-/* ---------- HUD / DOM ---------- */
-const invEl = document.getElementById("inv");
-const cells = [];
-for (let i=0;i<CAPACITY;i++){
-  const d = document.createElement("div");
-  d.className = "cell";
-  invEl.appendChild(d); cells.push(d);
-}
-function renderInv(){
-  const entries = Object.entries(inv).map(([k,c])=>{
-    const [f,t] = k.split(":"); return { f, t:+t, c };
-  }).sort((a,b)=> FAM_ORDER.indexOf(a.f)-FAM_ORDER.indexOf(b.f) || a.t-b.t);
-
-  cells.forEach((cell,i)=>{
-    cell.innerHTML = ""; cell.style.background = ""; cell.title = "";
-    if (i < entries.length){
-      const e = entries[i], fam = FAMILIES[e.f];
-      cell.style.background = fam.colors[e.t-1] + "55";
-      cell.innerHTML =
-        `<span class="ic">${fam.icon}</span>` +
-        `<span class="stars">${"★".repeat(e.t)}</span>` +
-        `<span class="cnt">${e.c}</span>`;
-      cell.title = `${fam.tiers[e.t-1]} ×${e.c}  ·  ${(fam.income*Math.pow(e.t,1.5)*e.c).toFixed(1)}g/s`;
-    }
-  });
-  const used = totalCount();
-  document.getElementById("capText").textContent = `${used} / ${CAPACITY} items`;
-  document.getElementById("capFill").style.width = (used/CAPACITY*100)+"%";
-  document.getElementById("capBar").classList.toggle("full", used >= CAPACITY);
-}
-function updateHud(){
-  document.getElementById("gold").textContent = Math.floor(gold)+"g";
-  document.getElementById("income").textContent = "+"+incomePerSec().toFixed(1)+"g/s";
-  renderInv();
-}
-function flashInv(){
-  const bar = document.getElementById("capBar");
-  bar.style.boxShadow = "0 0 12px var(--bad)";
-  setTimeout(()=>bar.style.boxShadow="", 450);
-}
-function toast(msg, type){
-  const box = document.getElementById("toasts");
-  const d = document.createElement("div");
-  d.className = "toast "+(type||""); d.textContent = msg;
-  box.prepend(d);
-  while (box.children.length > 5) box.lastChild.remove();
-  setTimeout(()=>{ d.classList.add("fade"); setTimeout(()=>d.remove(), 420); }, 2600);
-}
-
-/* merge legend */
+/* selects */
 (function(){
-  const box = document.getElementById("legend");
-  for (const f of FAM_ORDER){
-    const fam = FAMILIES[f];
-    const row = document.createElement("div");
-    row.className = "f";
-    row.innerHTML = `<span>${fam.icon}</span><span class="chain">${fam.tiers.join(" → ")}</span>`;
-    box.appendChild(row);
-  }
+  const parents = [...new Map(DATA.map(d=>[d.p,d])).keys()].filter(Boolean);
+  const ps = document.getElementById("parent-sel");
+  parents.forEach(p=>{ const o=document.createElement("option"); o.value=p; o.textContent=p; ps.appendChild(o); });
+  ps.addEventListener("change", ()=>{ filters.parent = ps.value; render(); });
+
+  const vs = document.getElementById("variant-sel");
+  [...new Set(DATA.map(d=>d.v))].forEach(v=>{
+    const o=document.createElement("option"); o.value=v; o.textContent=VAR_LABEL[v]||v; vs.appendChild(o);
+});
+  vs.addEventListener("change", ()=>{ filters.variant = vs.value; render(); });
+
+  document.getElementById("rarity-sel").addEventListener("change", e=>{ filters.rarity = e.target.value; render(); });
+  document.getElementById("sort-sel").addEventListener("change", e=>{ filters.sort = e.target.value; render(); });
+  document.getElementById("search").addEventListener("input", e=>{ filters.q = e.target.value; render(); });
+  document.getElementById("view-seg").querySelectorAll("button").forEach(b=>b.addEventListener("click", ()=>{
+    document.getElementById("view-seg").querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active"); filters.view = b.dataset.view; render();
+  }));
 })();
 
-/* touch buy button */
-document.getElementById("touchBuy").addEventListener("click", ()=>{
-  if (currentPad){ buy(currentPad); pendingPad = null; }
+document.getElementById("btn-export").addEventListener("click", ()=>{
+  const payload = { app:"fortnite-sprite-checklist", exportedAt:new Date().toISOString(), total:DATA.length, checklist:state };
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "fortnite-sprite-checklist-backup.json";
+  a.click(); URL.revokeObjectURL(a.href);
 });
-if (isTouch){
-  document.getElementById("hudHint").innerHTML = "Walk onto a shop pad<br>then tap <b>BUY</b>";
-}
-
-/* buttons */
-document.getElementById("muteBtn").addEventListener("click", function(){
-  muted = !muted;
-  this.textContent = muted ? "🔇 Sound: Off" : "🔊 Sound: On";
+document.getElementById("btn-import").addEventListener("click", ()=>document.getElementById("file-import").click());
+document.getElementById("file-import").addEventListener("change", e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      const incoming = data.checklist || data;
+      const valid = new Set(DATA.map(d=>d.id));
+      Object.keys(incoming).forEach(k=>{
+        const id = Number(k);
+        if(valid.has(id) && incoming[k]){
+          state[id] = state[id] || {};
+          if(incoming[k].o) state[id].o = 1;
+          if(incoming[k].m) state[id].m = 1;
+        }
+      });
+      save(); render(); alert("Backup imported successfully!");
+    }catch(err){ alert("Could not read that file. Use a checklist backup JSON."); }
+  };
+  reader.readAsText(file); e.target.value = "";
 });
-document.getElementById("resetBtn").addEventListener("click", resetGame);
+document.getElementById("btn-reset").addEventListener("click", ()=>{
+  if(confirm("Clear every Owned and Mastered mark on this checklist?")){ state = {}; save(); render(); }
+});
 
-/* ---------- Main loop ---------- */
-let last = performance.now();
-function loop(now){
-  const dt = Math.min(0.05, (now-last)/1000); last = now;
-  update(dt); draw();
-  requestAnimationFrame(loop);
-}
-resetGame();
-requestAnimationFrame(loop);
+render();
 </script>
 </body>
 </html>
