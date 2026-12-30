@@ -17,7 +17,7 @@ The custom domain requires the DNS A records below at the domain registrar (One.
 | A | `@` / `moonlightlounge.life` | `185.199.111.153` |
 | CNAME | `www` | `Jezza202.github.io` |
 
-After DNS propagation, enable **Enforce HTTPS** in Settings → Pages once GitHub issues the certificate.
+GitHub Pages has issued and approved the HTTPS certificate for `moonlightlounge.life` and `www.moonlightlounge.life`; **Enforce HTTPS** is enabled. HTTP and `www` requests redirect to `https://moonlightlounge.life/`.
 
 ## Files
 
