@@ -4,9 +4,20 @@ A GitHub Pages checklist of the fortnite.gg sprite tracker list: tick **Owned** 
 
 ## Live site
 
-Once Pages is enabled (Settings → Pages → **Deploy from a branch** → `main` / `(root)`):
+- Primary custom domain: **https://moonlightlounge.life/**
+- Fallback GitHub Pages URL: **https://jezza202.github.io/ideas-/**
 
-**https://jezza202.github.io/ideas-/**
+The custom domain requires the DNS A records below at the domain registrar (One.com):
+
+| Type | Host | Value |
+| --- | --- | --- |
+| A | `@` / `moonlightlounge.life` | `185.199.108.153` |
+| A | `@` / `moonlightlounge.life` | `185.199.109.153` |
+| A | `@` / `moonlightlounge.life` | `185.199.110.153` |
+| A | `@` / `moonlightlounge.life` | `185.199.111.153` |
+| CNAME | `www` | `Jezza202.github.io` |
+
+After DNS propagation, enable **Enforce HTTPS** in Settings → Pages once GitHub issues the certificate.
 
 ## Files
 
